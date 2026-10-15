@@ -20,10 +20,11 @@ class AuthProvider extends ChangeNotifier {
       notifyListeners();
       return true;
     } catch (_) {
-      _user = null;
+      // Try refresh token jika access token expired
+      final refreshed = await _tryRefreshToken();
       _isLoading = false;
       notifyListeners();
-      return false;
+      return refreshed;
     }
   }
 
@@ -34,6 +35,10 @@ class AuthProvider extends ChangeNotifier {
     try {
       final res = await AuthService.login(username, password);
       await AuthService.setToken(res.token);
+      // Save refresh token jika ada
+      if (res.refreshToken != null) {
+        await AuthService.setRefreshToken(res.refreshToken!);
+      }
       _user = res.user;
       _isLoading = false;
       notifyListeners();
@@ -47,8 +52,31 @@ class AuthProvider extends ChangeNotifier {
   }
 
   Future<void> logout() async {
+    // Revoke refresh token di server
+    try {
+      await AuthService.logout();
+    } catch (_) {
+      // Ignore error, tetap clear local token
+    }
     await AuthService.clearToken();
+    await AuthService.clearRefreshToken();
     _user = null;
     notifyListeners();
+  }
+
+  /// Try refresh access token menggunakan refresh token
+  Future<bool> _tryRefreshToken() async {
+    try {
+      final newAccessToken = await AuthService.refresh();
+      if (newAccessToken != null) {
+        await AuthService.setToken(newAccessToken);
+        _user = await AuthService.me();
+        return true;
+      }
+      return false;
+    } catch (_) {
+      _user = null;
+      return false;
+    }
   }
 }

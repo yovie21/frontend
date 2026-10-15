@@ -40,8 +40,10 @@ class AdminProvider extends ChangeNotifier {
 
   Future<bool> createProduct(ProductDto dto) async {
     try {
-      await ProductService.createProduct(dto);
-      await fetchProducts(forceRefresh: true);
+      final created = await ProductService.createProduct(dto);
+      // Tambah langsung ke list lokal di depan — tidak perlu tunggu roundtrip fetch ulang
+      _products.insert(0, created);
+      notifyListeners();
       return true;
     } catch (e) {
       _errorMessage = e.toString().replaceAll('Exception: ', '');
@@ -52,8 +54,29 @@ class AdminProvider extends ChangeNotifier {
 
   Future<bool> updateProduct(int id, ProductDto dto) async {
     try {
-      await ProductService.updateProduct(id, dto);
-      await fetchProducts(forceRefresh: true);
+      final updated = await ProductService.updateProduct(id, dto);
+      final idx = _products.indexWhere((p) => p.id == id);
+      if (idx != -1) {
+        // Pertahankan stok lama jika response update belum menyertakan stok
+        final oldStock = _products[idx].stock;
+        final merged = Product(
+          id: updated.id,
+          sku: updated.sku,
+          barcode: updated.barcode,
+          name: updated.name,
+          categoryId: updated.categoryId,
+          category: updated.category ?? _products[idx].category,
+          uomId: updated.uomId,
+          uom: updated.uom ?? _products[idx].uom,
+          price: updated.price,
+          costPrice: updated.costPrice,
+          minStock: updated.minStock,
+          stock: updated.stock != 0 ? updated.stock : oldStock,
+          productUoms: updated.productUoms ?? _products[idx].productUoms,
+        );
+        _products[idx] = merged;
+      }
+      notifyListeners();
       return true;
     } catch (e) {
       _errorMessage = e.toString().replaceAll('Exception: ', '');
@@ -65,7 +88,8 @@ class AdminProvider extends ChangeNotifier {
   Future<bool> deleteProduct(int id) async {
     try {
       await ProductService.deleteProduct(id);
-      await fetchProducts(forceRefresh: true);
+      _products.removeWhere((p) => p.id == id);
+      notifyListeners();
       return true;
     } catch (e) {
       _errorMessage = e.toString().replaceAll('Exception: ', '');
@@ -88,8 +112,9 @@ class AdminProvider extends ChangeNotifier {
 
   Future<bool> createCategory(String name, {int? parentId}) async {
     try {
-      await CategoryService.createCategory(name, parentId: parentId);
-      await fetchCategories(forceRefresh: true);
+      final c = await CategoryService.createCategory(name, parentId: parentId);
+      _categories.insert(0, c);
+      notifyListeners();
       return true;
     } catch (e) {
       _errorMessage = e.toString().replaceAll('Exception: ', '');
@@ -100,8 +125,10 @@ class AdminProvider extends ChangeNotifier {
 
   Future<bool> updateCategory(int id, String name, {int? parentId}) async {
     try {
-      await CategoryService.updateCategory(id, name, parentId: parentId);
-      await fetchCategories(forceRefresh: true);
+      final c = await CategoryService.updateCategory(id, name, parentId: parentId);
+      final idx = _categories.indexWhere((x) => x.id == id);
+      if (idx != -1) _categories[idx] = c;
+      notifyListeners();
       return true;
     } catch (e) {
       _errorMessage = e.toString().replaceAll('Exception: ', '');
@@ -113,7 +140,8 @@ class AdminProvider extends ChangeNotifier {
   Future<bool> deleteCategory(int id) async {
     try {
       await CategoryService.deleteCategory(id);
-      await fetchCategories(forceRefresh: true);
+      _categories.removeWhere((x) => x.id == id);
+      notifyListeners();
       return true;
     } catch (e) {
       _errorMessage = e.toString().replaceAll('Exception: ', '');
@@ -136,8 +164,9 @@ class AdminProvider extends ChangeNotifier {
 
   Future<bool> createUom(String name, {String? symbol}) async {
     try {
-      await UomService.createUom(name, symbol: symbol);
-      await fetchUoms(forceRefresh: true);
+      final u = await UomService.createUom(name, symbol: symbol);
+      _uoms.insert(0, u);
+      notifyListeners();
       return true;
     } catch (e) {
       _errorMessage = e.toString().replaceAll('Exception: ', '');
@@ -148,8 +177,10 @@ class AdminProvider extends ChangeNotifier {
 
   Future<bool> updateUom(int id, String name, {String? symbol}) async {
     try {
-      await UomService.updateUom(id, name, symbol: symbol);
-      await fetchUoms(forceRefresh: true);
+      final u = await UomService.updateUom(id, name, symbol: symbol);
+      final idx = _uoms.indexWhere((x) => x.id == id);
+      if (idx != -1) _uoms[idx] = u;
+      notifyListeners();
       return true;
     } catch (e) {
       _errorMessage = e.toString().replaceAll('Exception: ', '');
@@ -161,7 +192,8 @@ class AdminProvider extends ChangeNotifier {
   Future<bool> deleteUom(int id) async {
     try {
       await UomService.deleteUom(id);
-      await fetchUoms(forceRefresh: true);
+      _uoms.removeWhere((x) => x.id == id);
+      notifyListeners();
       return true;
     } catch (e) {
       _errorMessage = e.toString().replaceAll('Exception: ', '');

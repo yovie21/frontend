@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants.dart';
 import '../../data/models/models.dart';
 import '../../providers/auth_provider.dart';
+import '../../providers/admin_provider.dart';
 import 'admin/dashboard_page.dart';
 import 'admin/product_page.dart';
 import 'admin/category_page.dart';
@@ -20,16 +22,55 @@ class MainShell extends StatefulWidget {
   State<MainShell> createState() => _MainShellState();
 }
 
-class _MainShellState extends State<MainShell> {
+class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
   int _index = 0;
   User? _user;
+  final GlobalKey<DashboardPageState> _dashboardKey = GlobalKey<DashboardPageState>();
+  Timer? _bgSyncTimer;
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _user = widget.user;
     if (_user == null) {
       _loadUser();
+    }
+    // Background polling tiap 12 detik agar data selalu terbarui otomatis
+    _bgSyncTimer = Timer.periodic(const Duration(seconds: 12), (_) {
+      if (!mounted) return;
+      _syncCurrentTab();
+    });
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _bgSyncTimer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed && mounted) {
+      _syncCurrentTab();
+    }
+  }
+
+  void _syncCurrentTab() {
+    final role = _user?.role ?? 'kasir';
+    if (role == 'admin') {
+      if (_index == 0) {
+        _dashboardKey.currentState?.refreshData(showSpinner: false);
+      } else if (_index == 1) {
+        context.read<AdminProvider>().fetchProducts(forceRefresh: true);
+      } else if (_index == 2) {
+        context.read<AdminProvider>().fetchCategories(forceRefresh: true);
+      }
+    } else if (role == 'gudang') {
+      if (_index == 0) {
+        _dashboardKey.currentState?.refreshData(showSpinner: false);
+      }
     }
   }
 
@@ -39,6 +80,12 @@ class _MainShellState extends State<MainShell> {
     if (mounted) {
       setState(() => _user = auth.user);
     }
+  }
+
+  void _onTabTapped(int i) {
+    setState(() => _index = i);
+    // Langsung refresh data halaman yang baru dibuka
+    WidgetsBinding.instance.addPostFrameCallback((_) => _syncCurrentTab());
   }
 
   @override
@@ -61,14 +108,14 @@ class _MainShellState extends State<MainShell> {
     switch (role) {
       case 'admin':
         return [
-          const DashboardPage(),
+          DashboardPage(key: _dashboardKey),
           const ProductPage(),
           const CategoryPage(),
           const MenuPage(),
         ];
       case 'gudang':
         return [
-          const DashboardPage(),
+          DashboardPage(key: _dashboardKey),
           const StockOpnamePage(),
           const MenuPage(),
         ];
@@ -108,14 +155,14 @@ class _MainShellState extends State<MainShell> {
     }
 
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: Colors.white,
-        border: Border(top: BorderSide(color: Color(0xFFF1F5F9), width: 1.2)),
+        border: const Border(top: BorderSide(color: Color(0xFFE2E8F0), width: 1)),
         boxShadow: [
           BoxShadow(
-            color: Color(0x060F172A),
-            blurRadius: 16,
-            offset: Offset(0, -4),
+            color: const Color(0xFF0F172A).withOpacity(0.06),
+            blurRadius: 20,
+            offset: const Offset(0, -6),
           ),
         ],
       ),
@@ -123,12 +170,13 @@ class _MainShellState extends State<MainShell> {
         child: BottomNavigationBar(
           backgroundColor: Colors.white,
           elevation: 0,
+          type: BottomNavigationBarType.fixed,
           currentIndex: _index < items.length ? _index : 0,
-          onTap: (i) => setState(() => _index = i),
+          onTap: _onTabTapped,
           items: items,
-          selectedItemColor: AppColors.primary,
+          selectedItemColor: const Color(0xFF0F3826),
           unselectedItemColor: const Color(0xFF94A3B8),
-          selectedLabelStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 12),
+          selectedLabelStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 11, letterSpacing: -0.2),
           unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 11),
         ),
       ),

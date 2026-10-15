@@ -381,6 +381,14 @@ class _ProductPageState extends State<ProductPage> {
                   ),
                   ...admin.categories.map((cat) {
                     final isSel = _selectedCategoryFilter == cat.id;
+                    final n = cat.name.toUpperCase();
+                    final tone = n.contains('DRY')
+                        ? const Color(0xFFB45309)
+                        : n.contains('NON')
+                            ? const Color(0xFF1D4ED8)
+                            : n.contains('FRESH')
+                                ? const Color(0xFF047857)
+                                : AppColors.primary;
                     return Padding(
                       padding: const EdgeInsets.only(right: 8),
                       child: InkWell(
@@ -389,15 +397,13 @@ class _ProductPageState extends State<ProductPage> {
                         child: Container(
                           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                           decoration: BoxDecoration(
-                            color: isSel ? AppColors.primary : Colors.white,
+                            color: isSel ? tone : tone.withOpacity(0.10),
                             borderRadius: BorderRadius.circular(20),
-                            border: Border.all(
-                              color: isSel ? AppColors.primary : const Color(0xFFE2E8F0),
-                            ),
+                            border: Border.all(color: isSel ? tone : tone.withOpacity(0.45)),
                             boxShadow: isSel
                                 ? [
                                     BoxShadow(
-                                      color: AppColors.primary.withOpacity(0.25),
+                                      color: tone.withOpacity(0.28),
                                       blurRadius: 8,
                                       offset: const Offset(0, 3),
                                     ),
@@ -409,7 +415,7 @@ class _ProductPageState extends State<ProductPage> {
                             style: TextStyle(
                               fontSize: 13,
                               fontWeight: FontWeight.w700,
-                              color: isSel ? Colors.white : const Color(0xFF475569),
+                              color: isSel ? Colors.white : tone,
                             ),
                           ),
                         ),
@@ -479,125 +485,66 @@ class _ProductPageState extends State<ProductPage> {
                             final menipis = !habis && p.minStock > 0 && p.stock <= p.minStock;
                             final catIdx = admin.categories.indexWhere((c) => c.id == p.categoryId);
                             final categoryName = catIdx >= 0 ? admin.categories[catIdx].name : 'Umum';
-                            
-                            return ModernCard(
-                              padding: const EdgeInsets.all(16),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  // Top meta row: Category pill + Stock status pill + Menu
-                                  Row(
-                                    children: [
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                                        decoration: BoxDecoration(
-                                          color: const Color(0xFFF1F5F9),
-                                          borderRadius: BorderRadius.circular(8),
-                                        ),
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.min,
+                            final stockColor = habis
+                                ? const Color(0xFFB42318)
+                                : (menipis ? const Color(0xFFB54708) : const Color(0xFF28724D));
+                            final categoryUpper = categoryName.toUpperCase();
+                            final categoryTone = categoryUpper.contains('DRY')
+                                ? const Color(0xFFB7791F)
+                                : categoryUpper.contains('NON')
+                                    ? const Color(0xFF3867A6)
+                                    : categoryUpper.contains('FRESH')
+                                        ? const Color(0xFF28724D)
+                                        : AppColors.primary;
+
+                            return Container(
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(color: const Color(0xFFE6E9E5)),
+                                boxShadow: const [BoxShadow(color: Color(0x080F2418), blurRadius: 8, offset: Offset(0, 2))],
+                              ),
+                              child: InkWell(
+                                borderRadius: BorderRadius.circular(14),
+                                onTap: () => _showForm(product: p),
+                                child: Row(
+                                  children: [
+                                    Container(width: 4, height: 88, decoration: BoxDecoration(color: categoryTone, borderRadius: const BorderRadius.horizontal(left: Radius.circular(14)))),
+                                    Expanded(
+                                      child: Padding(
+                                        padding: const EdgeInsets.fromLTRB(13, 11, 2, 11),
+                                        child: Column(
+                                          crossAxisAlignment: CrossAxisAlignment.start,
                                           children: [
-                                            const Icon(Icons.label_outline_rounded, size: 13, color: Color(0xFF64748B)),
-                                            const SizedBox(width: 5),
-                                            Text(
-                                              categoryName,
-                                              style: const TextStyle(
-                                                fontSize: 11,
-                                                fontWeight: FontWeight.w700,
-                                                color: Color(0xFF475569),
-                                              ),
-                                            ),
+                                            Row(children: [
+                                              Expanded(child: Text(categoryName.toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10, letterSpacing: 0.8, fontWeight: FontWeight.w700, color: categoryTone))),
+                                              Row(mainAxisSize: MainAxisSize.min, children: [
+                                                Container(width: 6, height: 6, decoration: BoxDecoration(color: stockColor, shape: BoxShape.circle)),
+                                                const SizedBox(width: 5),
+                                                Text(habis ? 'Habis' : menipis ? 'Menipis' : 'Tersedia', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: stockColor)),
+                                              ]),
+                                            ]),
+                                            const SizedBox(height: 4),
+                                            Text(p.name, maxLines: 2, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 15, height: 1.2, fontWeight: FontWeight.w700, color: Color(0xFF202820))),
+                                            const SizedBox(height: 3),
+                                            Text('SKU ${p.sku}', maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 11, color: Color(0xFF7A827A))),
+                                            const SizedBox(height: 9),
+                                            Row(children: [
+                                              Expanded(child: Text('Rp ${AppUtils.formatCurrency(p.price)}', style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFF174D36)))),
+                                              Text('Stok ${p.stock}', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: stockColor)),
+                                            ]),
                                           ],
                                         ),
                                       ),
-                                      const SizedBox(width: 8),
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                                        decoration: BoxDecoration(
-                                          color: habis
-                                              ? const Color(0xFFFEF2F2)
-                                              : (menipis ? const Color(0xFFFFFBEB) : const Color(0xFFECFDF5)),
-                                          borderRadius: BorderRadius.circular(8),
-                                          border: Border.all(
-                                            color: habis
-                                                ? const Color(0xFFFECACA)
-                                                : (menipis ? const Color(0xFFFDE68A) : const Color(0xFFA7F3D0)),
-                                          ),
-                                        ),
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            Container(
-                                              width: 6,
-                                              height: 6,
-                                              decoration: BoxDecoration(
-                                                shape: BoxShape.circle,
-                                                color: habis
-                                                    ? const Color(0xFFDC2626)
-                                                    : (menipis ? const Color(0xFFD97706) : const Color(0xFF059669)),
-                                              ),
-                                            ),
-                                            const SizedBox(width: 6),
-                                            Text(
-                                              habis
-                                                  ? 'Habis'
-                                                  : (menipis ? 'Sisa ${p.stock} (Menipis)' : 'Stok ${p.stock}'),
-                                              style: TextStyle(
-                                                fontSize: 11,
-                                                fontWeight: FontWeight.w700,
-                                                color: habis
-                                                    ? const Color(0xFFDC2626)
-                                                    : (menipis ? const Color(0xFFB45309) : const Color(0xFF065F46)),
-                                              ),
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                      const Spacer(),
-                                      PopupMenuButton<String>(
-                                        icon: const Icon(Icons.more_horiz_rounded, color: Color(0xFF94A3B8), size: 20),
-                                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                                        itemBuilder: (ctx) => [
-                                          const PopupMenuItem(
-                                            value: 'history',
-                                            child: Row(
-                                              children: [
-                                                Icon(Icons.history_rounded, size: 18, color: Color(0xFF2563EB)),
-                                                SizedBox(width: 8),
-                                                Text('Kartu Stok', style: TextStyle(fontWeight: FontWeight.w600)),
-                                              ],
-                                            ),
-                                          ),
-                                          const PopupMenuItem(
-                                            value: 'label',
-                                            child: Row(
-                                              children: [
-                                                Icon(Icons.qr_code_2_rounded, size: 18, color: Color(0xFF059669)),
-                                                SizedBox(width: 8),
-                                                Text('Cetak Label', style: TextStyle(fontWeight: FontWeight.w600)),
-                                              ],
-                                            ),
-                                          ),
-                                          const PopupMenuItem(
-                                            value: 'edit',
-                                            child: Row(
-                                              children: [
-                                                Icon(Icons.edit_outlined, size: 18, color: Color(0xFF475569)),
-                                                SizedBox(width: 8),
-                                                Text('Edit Produk', style: TextStyle(fontWeight: FontWeight.w600)),
-                                              ],
-                                            ),
-                                          ),
-                                          const PopupMenuItem(
-                                            value: 'delete',
-                                            child: Row(
-                                              children: [
-                                                Icon(Icons.delete_outline_rounded, size: 18, color: Color(0xFFDC2626)),
-                                                SizedBox(width: 8),
-                                                Text('Hapus', style: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFFDC2626))),
-                                              ],
-                                            ),
-                                          ),
+                                    ),
+                                    PopupMenuButton<String>(
+                                        tooltip: 'Aksi produk',
+                                        icon: const Icon(Icons.more_vert, color: Color(0xFF6B7280)),
+                                        itemBuilder: (ctx) => const [
+                                          PopupMenuItem(value: 'history', child: Text('Kartu Stok')),
+                                          PopupMenuItem(value: 'label', child: Text('Cetak Label')),
+                                          PopupMenuItem(value: 'edit', child: Text('Edit')),
+                                          PopupMenuItem(value: 'delete', child: Text('Hapus', style: TextStyle(color: Color(0xFFDC2626)))),
                                         ],
                                         onSelected: (val) async {
                                           if (val == 'history') {
@@ -619,134 +566,7 @@ class _ProductPageState extends State<ProductPage> {
                                       ),
                                     ],
                                   ),
-                                  const SizedBox(height: 12),
-                                  
-                                  // Product Main Info: Icon + Name + Barcode
-                                  Row(
-                                    crossAxisAlignment: CrossAxisAlignment.center,
-                                    children: [
-                                      Container(
-                                        width: 48,
-                                        height: 48,
-                                        decoration: BoxDecoration(
-                                          gradient: const LinearGradient(
-                                            colors: [Color(0xFFF0FDF4), Color(0xFFDCFCE7)],
-                                            begin: Alignment.topLeft,
-                                            end: Alignment.bottomRight,
-                                          ),
-                                          borderRadius: BorderRadius.circular(14),
-                                          border: Border.all(color: const Color(0xFFBBF7D0)),
-                                        ),
-                                        child: const Icon(
-                                          Icons.inventory_2_rounded,
-                                          color: Color(0xFF0F3826),
-                                          size: 24,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 14),
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              p.name,
-                                              style: const TextStyle(
-                                                fontWeight: FontWeight.w800,
-                                                fontSize: 16,
-                                                color: Color(0xFF0F172A),
-                                                letterSpacing: -0.2,
-                                              ),
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                            ),
-                                            const SizedBox(height: 4),
-                                            Row(
-                                              children: [
-                                                const Icon(Icons.qr_code_2_rounded, size: 14, color: Color(0xFF94A3B8)),
-                                                const SizedBox(width: 4),
-                                                Text(
-                                                  p.barcode != null && p.barcode!.isNotEmpty
-                                                      ? p.barcode!
-                                                      : 'SKU: ${p.sku}',
-                                                  style: const TextStyle(
-                                                    fontSize: 12,
-                                                    fontWeight: FontWeight.w500,
-                                                    color: Color(0xFF64748B),
-                                                    fontFamily: 'monospace',
-                                                  ),
-                                                ),
-                                              ],
-                                            ),
-                                          ],
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  
-                                  const SizedBox(height: 14),
-                                  const Divider(height: 1, color: Color(0xFFF1F5F9)),
-                                  const SizedBox(height: 12),
-
-                                  // Bottom Row: Price & Quick Action
-                                  Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                                    crossAxisAlignment: CrossAxisAlignment.end,
-                                    children: [
-                                      Column(
-                                        crossAxisAlignment: CrossAxisAlignment.start,
-                                        children: [
-                                          const Text(
-                                            'HARGA JUAL',
-                                            style: TextStyle(
-                                              fontSize: 10,
-                                              fontWeight: FontWeight.w700,
-                                              color: Color(0xFF94A3B8),
-                                              letterSpacing: 0.5,
-                                            ),
-                                          ),
-                                          const SizedBox(height: 2),
-                                          Text(
-                                            'Rp ${AppUtils.formatCurrency(p.price)}',
-                                            style: const TextStyle(
-                                              fontSize: 18,
-                                              fontWeight: FontWeight.w900,
-                                              color: Color(0xFF0F3826),
-                                              letterSpacing: -0.3,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                      InkWell(
-                                        borderRadius: BorderRadius.circular(10),
-                                        onTap: () => _showForm(product: p),
-                                        child: Container(
-                                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-                                          decoration: BoxDecoration(
-                                            color: const Color(0xFFF8FAFC),
-                                            borderRadius: BorderRadius.circular(10),
-                                            border: Border.all(color: const Color(0xFFE2E8F0)),
-                                          ),
-                                          child: const Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              Icon(Icons.edit_outlined, size: 14, color: Color(0xFF0F3826)),
-                                              SizedBox(width: 6),
-                                              Text(
-                                                'Edit',
-                                                style: TextStyle(
-                                                  fontSize: 12,
-                                                  fontWeight: FontWeight.w700,
-                                                  color: Color(0xFF0F3826),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
+                                ),
                             );
                           },
                         );

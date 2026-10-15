@@ -5,6 +5,8 @@ import '../models/models.dart';
 class AuthService {
   static Future<void> setToken(String token) => HttpClient.setToken(token);
   static Future<void> clearToken() => HttpClient.clearToken();
+  static Future<void> setRefreshToken(String token) => HttpClient.setRefreshToken(token);
+  static Future<void> clearRefreshToken() => HttpClient.clearRefreshToken();
 
   static Future<LoginResponse> login(String username, String password) async {
     final req = LoginRequest(username: username, password: password);
@@ -17,6 +19,32 @@ class AuthService {
     final map = res as Map<String, dynamic>;
     final userJson = map['user'] != null ? map['user'] as Map<String, dynamic> : map;
     return User.fromJson(userJson);
+  }
+
+  /// Refresh access token menggunakan refresh token
+  static Future<String?> refresh() async {
+    try {
+      final refreshToken = await HttpClient.getRefreshToken();
+      if (refreshToken == null) return null;
+      
+      final res = await HttpClient.post('/auth/refresh', {'refreshToken': refreshToken}, includeToken: false);
+      final map = res as Map<String, dynamic>;
+      return map['accessToken'] as String?;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  /// Logout & revoke refresh token
+  static Future<void> logout() async {
+    try {
+      final refreshToken = await HttpClient.getRefreshToken();
+      if (refreshToken != null) {
+        await HttpClient.delete('/auth/refresh', body: {'refreshToken': refreshToken});
+      }
+    } catch (_) {
+      // Ignore error
+    }
   }
 }
 

@@ -6,10 +6,12 @@ import 'constants.dart';
 
 class HttpClient {
   static String? _token;
+  static String? _refreshToken;
 
   static Future<void> init() async {
     final prefs = await SharedPreferences.getInstance();
     _token = prefs.getString('auth_token');
+    _refreshToken = prefs.getString('refresh_token');
   }
 
   static String? get token => _token;
@@ -28,6 +30,28 @@ class HttpClient {
     _token = null;
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove('auth_token');
+  }
+
+  static Future<void> setRefreshToken(String? token) async {
+    _refreshToken = token;
+    final prefs = await SharedPreferences.getInstance();
+    if (token != null) {
+      await prefs.setString('refresh_token', token);
+    } else {
+      await prefs.remove('refresh_token');
+    }
+  }
+
+  static Future<void> clearRefreshToken() async {
+    _refreshToken = null;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove('refresh_token');
+  }
+
+  static Future<String?> getRefreshToken() async {
+    if (_refreshToken != null) return _refreshToken;
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString('refresh_token');
   }
 
   static Map<String, String> _headers({bool includeToken = true}) {
@@ -61,7 +85,7 @@ class HttpClient {
           r = await http.patch(uri, headers: _headers(includeToken: includeToken), body: body).timeout(timeout);
           break;
         case 'DELETE':
-          r = await http.delete(uri, headers: _headers(includeToken: includeToken)).timeout(timeout);
+          r = await http.delete(uri, headers: _headers(includeToken: includeToken), body: body).timeout(timeout);
           break;
         default:
           throw Exception('HTTP method $method tidak didukung');
@@ -94,6 +118,6 @@ class HttpClient {
   static Future<dynamic> patch(String path, Map<String, dynamic> data, {bool includeToken = true}) =>
       request('PATCH', path, data: data, includeToken: includeToken);
 
-  static Future<dynamic> delete(String path, {bool includeToken = true}) =>
-      request('DELETE', path, includeToken: includeToken);
+  static Future<dynamic> delete(String path, {Map<String, dynamic>? body, bool includeToken = true}) =>
+      request('DELETE', path, data: body, includeToken: includeToken);
 }
