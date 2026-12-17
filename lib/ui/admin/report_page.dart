@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/constants.dart';
 import '../../../core/utils.dart';
 import '../../../data/services/services.dart';
 import '../widgets/modern_widgets.dart';
@@ -39,8 +40,10 @@ class _ReportPageState extends State<ReportPage> {
       } else if (_range == 'bulan') {
         from = DateTime(now.year, now.month, 1);
       } else if (_range == 'kustom' && _customRange != null) {
-        from = DateTime(_customRange!.start.year, _customRange!.start.month, _customRange!.start.day);
-        to = DateTime(_customRange!.end.year, _customRange!.end.month, _customRange!.end.day, 23, 59, 59);
+        from = DateTime(_customRange!.start.year, _customRange!.start.month,
+            _customRange!.start.day);
+        to = DateTime(_customRange!.end.year, _customRange!.end.month,
+            _customRange!.end.day, 23, 59, 59);
       } else {
         from = DateTime(now.year, now.month, 1);
       }
@@ -50,7 +53,8 @@ class _ReportPageState extends State<ReportPage> {
       );
       if (mounted) setState(() => _data = data);
     } catch (e) {
-      if (mounted) setState(() => _error = e.toString().replaceAll('Exception: ', ''));
+      if (mounted)
+        setState(() => _error = e.toString().replaceAll('Exception: ', ''));
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -62,17 +66,18 @@ class _ReportPageState extends State<ReportPage> {
       context: context,
       firstDate: DateTime(now.year - 2),
       lastDate: DateTime(now.year + 1),
-      initialDateRange: _customRange ?? DateTimeRange(
-        start: now.subtract(const Duration(days: 7)),
-        end: now,
-      ),
+      initialDateRange: _customRange ??
+          DateTimeRange(
+            start: now.subtract(const Duration(days: 7)),
+            end: now,
+          ),
       builder: (context, child) {
         return Theme(
           data: Theme.of(context).copyWith(
             colorScheme: const ColorScheme.light(
-              primary: Color(0xFF0F3826),
+              primary: Color(0xFF244B38),
               onPrimary: Colors.white,
-              onSurface: Color(0xFF0F172A),
+              onSurface: Color(0xFF242A25),
             ),
           ),
           child: child!,
@@ -90,7 +95,8 @@ class _ReportPageState extends State<ReportPage> {
 
   @override
   Widget build(BuildContext context) {
-    final totalPenjualan = (_data?['totalPenjualan'] as num?)?.toDouble() ?? 0.0;
+    final totalPenjualan =
+        (_data?['totalPenjualan'] as num?)?.toDouble() ?? 0.0;
     final totalDiskon = (_data?['totalDiskon'] as num?)?.toDouble() ?? 0.0;
     final totalHpp = (_data?['totalHargaPokok'] as num?)?.toDouble() ?? 0.0;
     final labaKotor = (_data?['labaKotor'] as num?)?.toDouble() ?? 0.0;
@@ -98,12 +104,14 @@ class _ReportPageState extends State<ReportPage> {
     final totalNonCash = (totalPenjualan - totalCash).clamp(0, double.infinity);
     final transaksi = (_data?['transaksi'] as num?)?.toInt() ?? 0;
     final avgBasket = transaksi > 0 ? (totalPenjualan / transaksi) : 0.0;
-    final marginPercent = totalPenjualan > 0 ? ((labaKotor / totalPenjualan) * 100).toStringAsFixed(1) : '0';
+    final marginPercent = totalPenjualan > 0
+        ? ((labaKotor / totalPenjualan) * 100).toStringAsFixed(1)
+        : '0';
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.background,
         elevation: 0,
         scrolledUnderElevation: 0,
         title: const Text(
@@ -111,7 +119,7 @@ class _ReportPageState extends State<ReportPage> {
           style: TextStyle(
             fontSize: 20,
             fontWeight: FontWeight.w800,
-            color: Color(0xFF0F172A),
+            color: Color(0xFF242A25),
             letterSpacing: -0.4,
           ),
         ),
@@ -141,7 +149,7 @@ class _ReportPageState extends State<ReportPage> {
               ),
             ),
           ),
-          const Divider(height: 1, color: Color(0xFFE2E8F0)),
+          const Divider(height: 1, color: Color(0xFFE5E1D6)),
 
           Expanded(
             child: _loading
@@ -151,11 +159,16 @@ class _ReportPageState extends State<ReportPage> {
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            const Icon(Icons.error_outline_rounded, size: 48, color: Color(0xFFDC2626)),
+                            const Icon(Icons.error_outline_rounded,
+                                size: 48, color: Color(0xFFB83A32)),
                             const SizedBox(height: 12),
-                            Text('Gagal memuat: $_error', style: const TextStyle(color: Color(0xFF64748B))),
+                            Text('Gagal memuat: $_error',
+                                style:
+                                    const TextStyle(color: Color(0xFF6D746C))),
                             const SizedBox(height: 16),
-                            ElevatedButton(onPressed: _load, child: const Text('Coba Lagi')),
+                            ElevatedButton(
+                                onPressed: _load,
+                                child: const Text('Coba Lagi')),
                           ],
                         ),
                       )
@@ -169,7 +182,10 @@ class _ReportPageState extends State<ReportPage> {
                               padding: const EdgeInsets.all(22),
                               decoration: BoxDecoration(
                                 gradient: const LinearGradient(
-                                  colors: [Color(0xFF0F3826), Color(0xFF1B5E3C)],
+                                  colors: [
+                                    Color(0xFF244B38),
+                                    Color(0xFF315C45)
+                                  ],
                                   begin: Alignment.topLeft,
                                   end: Alignment.bottomRight,
                                 ),
@@ -186,18 +202,23 @@ class _ReportPageState extends State<ReportPage> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
                                     children: [
                                       Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 10, vertical: 4),
                                         decoration: BoxDecoration(
                                           color: Colors.white.withOpacity(0.15),
-                                          borderRadius: BorderRadius.circular(20),
+                                          borderRadius:
+                                              BorderRadius.circular(20),
                                         ),
                                         child: const Row(
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
-                                            Icon(Icons.auto_graph_rounded, color: Color(0xFF6EE7B7), size: 14),
+                                            Icon(Icons.auto_graph_rounded,
+                                                color: Color(0xFF6EE7B7),
+                                                size: 14),
                                             SizedBox(width: 6),
                                             Text(
                                               'LABA BERSIH (PROFIT)',
@@ -212,10 +233,12 @@ class _ReportPageState extends State<ReportPage> {
                                         ),
                                       ),
                                       Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 9, vertical: 3),
                                         decoration: BoxDecoration(
                                           color: const Color(0xFF10B981),
-                                          borderRadius: BorderRadius.circular(8),
+                                          borderRadius:
+                                              BorderRadius.circular(8),
                                         ),
                                         child: Text(
                                           'Margin $marginPercent%',
@@ -261,15 +284,16 @@ class _ReportPageState extends State<ReportPage> {
                                     iconBg: const Color(0xFFEFF6FF),
                                     iconColor: const Color(0xFF2563EB),
                                     title: 'Total Omset',
-                                    value: 'Rp ${AppUtils.formatCurrency(totalPenjualan)}',
+                                    value:
+                                        'Rp ${AppUtils.formatCurrency(totalPenjualan)}',
                                   ),
                                 ),
                                 const SizedBox(width: 12),
                                 Expanded(
                                   child: _metricBox(
                                     icon: Icons.receipt_long_rounded,
-                                    iconBg: const Color(0xFFECFDF5),
-                                    iconColor: const Color(0xFF059669),
+                                    iconBg: const Color(0xFFEAF2E8),
+                                    iconColor: const Color(0xFF315C45),
                                     title: 'Transaksi',
                                     value: '$transaksi Struk',
                                   ),
@@ -282,20 +306,22 @@ class _ReportPageState extends State<ReportPage> {
                                 Expanded(
                                   child: _metricBox(
                                     icon: Icons.inventory_2_outlined,
-                                    iconBg: const Color(0xFFFFFBEB),
-                                    iconColor: const Color(0xFFD97706),
+                                    iconBg: const Color(0xFFFFF6E4),
+                                    iconColor: const Color(0xFF9A681A),
                                     title: 'Modal (HPP)',
-                                    value: 'Rp ${AppUtils.formatCurrency(totalHpp)}',
+                                    value:
+                                        'Rp ${AppUtils.formatCurrency(totalHpp)}',
                                   ),
                                 ),
                                 const SizedBox(width: 12),
                                 Expanded(
                                   child: _metricBox(
                                     icon: Icons.local_offer_outlined,
-                                    iconBg: const Color(0xFFFEF2F2),
-                                    iconColor: const Color(0xFFDC2626),
+                                    iconBg: const Color(0xFFFFF0ED),
+                                    iconColor: const Color(0xFFB83A32),
                                     title: 'Total Diskon',
-                                    value: 'Rp ${AppUtils.formatCurrency(totalDiskon)}',
+                                    value:
+                                        'Rp ${AppUtils.formatCurrency(totalDiskon)}',
                                   ),
                                 ),
                               ],
@@ -310,7 +336,7 @@ class _ReportPageState extends State<ReportPage> {
                                 style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w800,
-                                  color: Color(0xFF94A3B8),
+                                  color: Color(0xFF92978F),
                                   letterSpacing: 0.8,
                                 ),
                               ),
@@ -320,7 +346,8 @@ class _ReportPageState extends State<ReportPage> {
                               decoration: BoxDecoration(
                                 color: Colors.white,
                                 borderRadius: BorderRadius.circular(18),
-                                border: Border.all(color: const Color(0xFFE2E8F0)),
+                                border:
+                                    Border.all(color: const Color(0xFFE5E1D6)),
                                 boxShadow: const [
                                   BoxShadow(
                                     color: Color(0x040F172A),
@@ -337,23 +364,33 @@ class _ReportPageState extends State<ReportPage> {
                                         width: 36,
                                         height: 36,
                                         decoration: BoxDecoration(
-                                          color: const Color(0xFFECFDF5),
-                                          borderRadius: BorderRadius.circular(10),
+                                          color: const Color(0xFFEAF2E8),
+                                          borderRadius:
+                                              BorderRadius.circular(10),
                                         ),
-                                        child: const Icon(Icons.payments_rounded, color: Color(0xFF059669), size: 18),
+                                        child: const Icon(
+                                            Icons.payments_rounded,
+                                            color: Color(0xFF315C45),
+                                            size: 18),
                                       ),
                                       const SizedBox(width: 12),
                                       const Expanded(
                                         child: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
                                           children: [
                                             Text(
                                               'Uang Tunai di Laci Kasir',
-                                              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: Color(0xFF0F172A)),
+                                              style: TextStyle(
+                                                  fontWeight: FontWeight.w700,
+                                                  fontSize: 13,
+                                                  color: Color(0xFF242A25)),
                                             ),
                                             Text(
                                               'Total fisik kas tunai yang harus ada',
-                                              style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                                              style: TextStyle(
+                                                  fontSize: 11,
+                                                  color: Color(0xFF6D746C)),
                                             ),
                                           ],
                                         ),
@@ -363,12 +400,13 @@ class _ReportPageState extends State<ReportPage> {
                                         style: const TextStyle(
                                           fontWeight: FontWeight.w900,
                                           fontSize: 15,
-                                          color: Color(0xFF0F3826),
+                                          color: Color(0xFF244B38),
                                         ),
                                       ),
                                     ],
                                   ),
-                                  const Divider(height: 20, color: Color(0xFFF1F5F9)),
+                                  const Divider(
+                                      height: 20, color: Color(0xFFEEEAE0)),
                                   Row(
                                     children: [
                                       Container(
@@ -376,22 +414,30 @@ class _ReportPageState extends State<ReportPage> {
                                         height: 36,
                                         decoration: BoxDecoration(
                                           color: const Color(0xFFEFF6FF),
-                                          borderRadius: BorderRadius.circular(10),
+                                          borderRadius:
+                                              BorderRadius.circular(10),
                                         ),
-                                        child: const Icon(Icons.qr_code_rounded, color: Color(0xFF2563EB), size: 18),
+                                        child: const Icon(Icons.qr_code_rounded,
+                                            color: Color(0xFF2563EB), size: 18),
                                       ),
                                       const SizedBox(width: 12),
                                       const Expanded(
                                         child: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
                                           children: [
                                             Text(
                                               'Non-Tunai (QRIS / Transfer)',
-                                              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: Color(0xFF0F172A)),
+                                              style: TextStyle(
+                                                  fontWeight: FontWeight.w700,
+                                                  fontSize: 13,
+                                                  color: Color(0xFF242A25)),
                                             ),
                                             Text(
                                               'Masuk langsung ke rekening toko',
-                                              style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                                              style: TextStyle(
+                                                  fontSize: 11,
+                                                  color: Color(0xFF6D746C)),
                                             ),
                                           ],
                                         ),
@@ -406,7 +452,8 @@ class _ReportPageState extends State<ReportPage> {
                                       ),
                                     ],
                                   ),
-                                  const Divider(height: 20, color: Color(0xFFF1F5F9)),
+                                  const Divider(
+                                      height: 20, color: Color(0xFFEEEAE0)),
                                   Row(
                                     children: [
                                       Container(
@@ -414,22 +461,32 @@ class _ReportPageState extends State<ReportPage> {
                                         height: 36,
                                         decoration: BoxDecoration(
                                           color: const Color(0xFFFAF5FF),
-                                          borderRadius: BorderRadius.circular(10),
+                                          borderRadius:
+                                              BorderRadius.circular(10),
                                         ),
-                                        child: const Icon(Icons.shopping_bag_rounded, color: Color(0xFF9333EA), size: 18),
+                                        child: const Icon(
+                                            Icons.shopping_bag_rounded,
+                                            color: Color(0xFF9333EA),
+                                            size: 18),
                                       ),
                                       const SizedBox(width: 12),
                                       const Expanded(
                                         child: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
                                           children: [
                                             Text(
                                               'Rata-rata per Struk',
-                                              style: TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: Color(0xFF0F172A)),
+                                              style: TextStyle(
+                                                  fontWeight: FontWeight.w700,
+                                                  fontSize: 13,
+                                                  color: Color(0xFF242A25)),
                                             ),
                                             Text(
                                               'Nilai belanja rata-rata pelanggan',
-                                              style: TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                                              style: TextStyle(
+                                                  fontSize: 11,
+                                                  color: Color(0xFF6D746C)),
                                             ),
                                           ],
                                         ),
@@ -439,7 +496,7 @@ class _ReportPageState extends State<ReportPage> {
                                         style: const TextStyle(
                                           fontWeight: FontWeight.w800,
                                           fontSize: 14,
-                                          color: Color(0xFF475569),
+                                          color: Color(0xFF6D746C),
                                         ),
                                       ),
                                     ],
@@ -457,24 +514,39 @@ class _ReportPageState extends State<ReportPage> {
                                 style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w800,
-                                  color: Color(0xFF94A3B8),
+                                  color: Color(0xFF92978F),
                                   letterSpacing: 0.8,
                                 ),
                               ),
                             ),
                             ModernCard(
-                              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 18, vertical: 14),
                               child: Column(
                                 children: [
-                                  _detailRow('Penjualan Kotor (Gross)', totalPenjualan + totalDiskon),
-                                  const Divider(height: 16, color: Color(0xFFF1F5F9)),
-                                  _detailRow('Potongan Diskon Kasir', -totalDiskon, color: const Color(0xFFDC2626)),
-                                  const Divider(height: 16, color: Color(0xFFF1F5F9)),
-                                  _detailRow('Penjualan Bersih (Net)', totalPenjualan, bold: true),
-                                  const Divider(height: 16, color: Color(0xFFF1F5F9)),
-                                  _detailRow('Beban Pokok Penjualan (HPP)', -totalHpp, color: const Color(0xFFB45309)),
-                                  const Divider(height: 18, color: Color(0xFFE2E8F0)),
-                                  _detailRow('Laba Bersih Akhir', labaKotor, bold: true, fontSize: 16, color: const Color(0xFF0F3826)),
+                                  _detailRow('Penjualan Kotor (Gross)',
+                                      totalPenjualan + totalDiskon),
+                                  const Divider(
+                                      height: 16, color: Color(0xFFEEEAE0)),
+                                  _detailRow(
+                                      'Potongan Diskon Kasir', -totalDiskon,
+                                      color: const Color(0xFFB83A32)),
+                                  const Divider(
+                                      height: 16, color: Color(0xFFEEEAE0)),
+                                  _detailRow(
+                                      'Penjualan Bersih (Net)', totalPenjualan,
+                                      bold: true),
+                                  const Divider(
+                                      height: 16, color: Color(0xFFEEEAE0)),
+                                  _detailRow(
+                                      'Beban Pokok Penjualan (HPP)', -totalHpp,
+                                      color: const Color(0xFF8B611D)),
+                                  const Divider(
+                                      height: 18, color: Color(0xFFE5E1D6)),
+                                  _detailRow('Laba Bersih Akhir', labaKotor,
+                                      bold: true,
+                                      fontSize: 16,
+                                      color: const Color(0xFF244B38)),
                                 ],
                               ),
                             ),
@@ -487,30 +559,32 @@ class _ReportPageState extends State<ReportPage> {
     );
   }
 
-  Widget _filterPill(String key, String label, {IconData? icon, VoidCallback? onTapCustom}) {
+  Widget _filterPill(String key, String label,
+      {IconData? icon, VoidCallback? onTapCustom}) {
     final isSel = _range == key;
     return Padding(
       padding: const EdgeInsets.only(right: 8),
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
-        onTap: onTapCustom ?? () {
-          if (_range != key) {
-            setState(() => _range = key);
-            _load();
-          }
-        },
+        onTap: onTapCustom ??
+            () {
+              if (_range != key) {
+                setState(() => _range = key);
+                _load();
+              }
+            },
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           decoration: BoxDecoration(
-            color: isSel ? const Color(0xFF0F3826) : const Color(0xFFF8FAFC),
+            color: isSel ? const Color(0xFF244B38) : const Color(0xFFF5F3EC),
             borderRadius: BorderRadius.circular(14),
             border: Border.all(
-              color: isSel ? const Color(0xFF0F3826) : const Color(0xFFE2E8F0),
+              color: isSel ? const Color(0xFF244B38) : const Color(0xFFE5E1D6),
             ),
             boxShadow: isSel
                 ? [
                     BoxShadow(
-                      color: const Color(0xFF0F3826).withOpacity(0.2),
+                      color: const Color(0xFF244B38).withOpacity(0.2),
                       blurRadius: 6,
                       offset: const Offset(0, 2),
                     ),
@@ -521,7 +595,9 @@ class _ReportPageState extends State<ReportPage> {
             mainAxisSize: MainAxisSize.min,
             children: [
               if (icon != null) ...[
-                Icon(icon, size: 15, color: isSel ? Colors.white : const Color(0xFF64748B)),
+                Icon(icon,
+                    size: 15,
+                    color: isSel ? Colors.white : const Color(0xFF6D746C)),
                 const SizedBox(width: 6),
               ],
               Text(
@@ -529,7 +605,7 @@ class _ReportPageState extends State<ReportPage> {
                 style: TextStyle(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w700,
-                  color: isSel ? Colors.white : const Color(0xFF475569),
+                  color: isSel ? Colors.white : const Color(0xFF6D746C),
                 ),
               ),
             ],
@@ -551,7 +627,7 @@ class _ReportPageState extends State<ReportPage> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(color: const Color(0xFFE5E1D6)),
         boxShadow: const [
           BoxShadow(
             color: Color(0x040F172A),
@@ -578,7 +654,7 @@ class _ReportPageState extends State<ReportPage> {
             style: const TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
-              color: Color(0xFF64748B),
+              color: Color(0xFF6D746C),
             ),
           ),
           const SizedBox(height: 3),
@@ -587,7 +663,7 @@ class _ReportPageState extends State<ReportPage> {
             style: const TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w800,
-              color: Color(0xFF0F172A),
+              color: Color(0xFF242A25),
               letterSpacing: -0.3,
             ),
             maxLines: 1,
@@ -598,7 +674,8 @@ class _ReportPageState extends State<ReportPage> {
     );
   }
 
-  Widget _detailRow(String label, double value, {bool bold = false, double fontSize = 13.5, Color? color}) {
+  Widget _detailRow(String label, double value,
+      {bool bold = false, double fontSize = 13.5, Color? color}) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
@@ -607,7 +684,7 @@ class _ReportPageState extends State<ReportPage> {
           style: TextStyle(
             fontWeight: bold ? FontWeight.w800 : FontWeight.w500,
             fontSize: fontSize,
-            color: bold ? const Color(0xFF0F172A) : const Color(0xFF64748B),
+            color: bold ? const Color(0xFF242A25) : const Color(0xFF6D746C),
           ),
         ),
         Text(
@@ -615,7 +692,8 @@ class _ReportPageState extends State<ReportPage> {
           style: TextStyle(
             fontWeight: bold ? FontWeight.w900 : FontWeight.w700,
             fontSize: fontSize,
-            color: color ?? (bold ? const Color(0xFF0F172A) : const Color(0xFF1E293B)),
+            color: color ??
+                (bold ? const Color(0xFF242A25) : const Color(0xFF1E293B)),
           ),
         ),
       ],

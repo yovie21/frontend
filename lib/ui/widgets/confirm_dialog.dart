@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
+import '../../core/constants.dart';
 
 Future<bool> showConfirmDialog(
   BuildContext context, {
   required String title,
   required String message,
   String confirmText = 'Hapus',
-  Color confirmColor = const Color(0xFFDC2626),
+  Color confirmColor = AppColors.alertFg,
 }) async {
   final result = await showDialog<bool>(
     context: context,
@@ -23,23 +24,32 @@ Future<bool> showConfirmDialog(
             child: Icon(Icons.warning_rounded, color: confirmColor, size: 24),
           ),
           const SizedBox(width: 12),
-          Expanded(child: Text(title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800))),
+          Expanded(
+              child: Text(title,
+                  style: const TextStyle(
+                      fontSize: 18, fontWeight: FontWeight.w800))),
         ],
       ),
-      content: Text(message, style: const TextStyle(color: Color(0xFF64748B), fontSize: 14)),
+      content: Text(message,
+          style: const TextStyle(color: AppColors.textSecondary, fontSize: 14)),
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(ctx, false),
-          child: const Text('Batal', style: TextStyle(color: Color(0xFF64748B), fontWeight: FontWeight.w600)),
+          child: const Text('Batal',
+              style: TextStyle(
+                  color: AppColors.textSecondary, fontWeight: FontWeight.w600)),
         ),
         ElevatedButton(
           style: ElevatedButton.styleFrom(
             backgroundColor: confirmColor,
             elevation: 0,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
           ),
           onPressed: () => Navigator.pop(ctx, true),
-          child: Text(confirmText, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+          child: Text(confirmText,
+              style: const TextStyle(
+                  color: Colors.white, fontWeight: FontWeight.w700)),
         ),
       ],
     ),

@@ -10,6 +10,7 @@ class AdminProvider extends ChangeNotifier {
   final List<Supplier> _suppliers = [];
   List<User> _users = [];
   bool _isLoading = false;
+  int _productRequestId = 0;
   String? _errorMessage;
 
   List<Product> get products => _products;
@@ -22,19 +23,28 @@ class AdminProvider extends ChangeNotifier {
 
   // PRODUCTS
   Future<void> fetchProducts({String? query, bool forceRefresh = false}) async {
-    if (!forceRefresh && _products.isNotEmpty && query == null) return;
+    final requestId = ++_productRequestId;
+    final normalizedQuery = query?.trim();
+    if (!forceRefresh &&
+        _products.isNotEmpty &&
+        (normalizedQuery == null || normalizedQuery.isEmpty)) return;
     if (_products.isEmpty) {
       _isLoading = true;
       notifyListeners();
     }
     _errorMessage = null;
     try {
-      _products = await ProductService.getProducts(query: query);
+      final products = await ProductService.getProducts(query: normalizedQuery);
+      if (requestId != _productRequestId) return;
+      _products = products;
     } catch (e) {
+      if (requestId != _productRequestId) return;
       _errorMessage = e.toString().replaceAll('Exception: ', '');
     } finally {
-      _isLoading = false;
-      notifyListeners();
+      if (requestId == _productRequestId) {
+        _isLoading = false;
+        notifyListeners();
+      }
     }
   }
 
@@ -125,7 +135,8 @@ class AdminProvider extends ChangeNotifier {
 
   Future<bool> updateCategory(int id, String name, {int? parentId}) async {
     try {
-      final c = await CategoryService.updateCategory(id, name, parentId: parentId);
+      final c =
+          await CategoryService.updateCategory(id, name, parentId: parentId);
       final idx = _categories.indexWhere((x) => x.id == id);
       if (idx != -1) _categories[idx] = c;
       notifyListeners();
@@ -231,9 +242,11 @@ class AdminProvider extends ChangeNotifier {
     }
   }
 
-  Future<bool> updateUser(int id, {String? username, String? password, String? role}) async {
+  Future<bool> updateUser(int id,
+      {String? username, String? password, String? role}) async {
     try {
-      await UserService.updateUser(id, username: username, password: password, role: role);
+      await UserService.updateUser(id,
+          username: username, password: password, role: role);
       await fetchUsers();
       return true;
     } catch (e) {

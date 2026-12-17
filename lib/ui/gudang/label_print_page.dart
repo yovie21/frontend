@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/constants.dart';
 import 'package:barcode_widget/barcode_widget.dart';
 import '../../../core/utils.dart';
 import '../../../data/models/models.dart';
@@ -9,10 +10,11 @@ class LabelPrintPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final barcodeData = product.barcode?.isNotEmpty == true ? product.barcode! : product.sku;
+    final barcodeData =
+        product.barcode?.isNotEmpty == true ? product.barcode! : product.sku;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         title: const Text('Cetak Label Barcode'),
         backgroundColor: Colors.white,
@@ -24,10 +26,13 @@ class LabelPrintPage extends StatelessWidget {
           children: [
             const Text(
               'Pratinjau Label Rak / Produk',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Color(0xFF64748B)),
+              style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: AppColors.textSecondary),
             ),
             const SizedBox(height: 20),
-            
+
             // Preview Card Design
             Center(
               child: Container(
@@ -36,7 +41,7 @@ class LabelPrintPage extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: const Color(0xFFCBD5E1), width: 2),
+                  border: Border.all(color: AppColors.borderDark, width: 2),
                   boxShadow: const [
                     BoxShadow(
                       color: Color(0x0F000000),
@@ -53,12 +58,18 @@ class LabelPrintPage extends StatelessWidget {
                       textAlign: TextAlign.center,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: Color(0xFF0F172A)),
+                      style: const TextStyle(
+                          fontWeight: FontWeight.w800,
+                          fontSize: 16,
+                          color: AppColors.textPrimary),
                     ),
                     const SizedBox(height: 8),
                     Text(
                       'Rp ${AppUtils.formatCurrency(product.price.toInt())}',
-                      style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 22, color: Color(0xFF0F3826)),
+                      style: const TextStyle(
+                          fontWeight: FontWeight.w900,
+                          fontSize: 22,
+                          color: AppColors.primary),
                     ),
                     const SizedBox(height: 12),
                     BarcodeWidget(
@@ -67,36 +78,43 @@ class LabelPrintPage extends StatelessWidget {
                       width: 220,
                       height: 70,
                       drawText: true,
-                      style: const TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+                      style: const TextStyle(
+                          fontSize: 12, fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 6),
                     Text(
                       'SKU: ${product.sku}',
-                      style: const TextStyle(fontSize: 11, color: Color(0xFF64748B)),
+                      style: const TextStyle(
+                          fontSize: 11, color: AppColors.textSecondary),
                     ),
                   ],
                 ),
               ),
             ),
-            
+
             const SizedBox(height: 32),
             SizedBox(
               width: double.infinity,
               height: 50,
               child: ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF0F3826),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  backgroundColor: AppColors.primary,
+                  shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14)),
                 ),
                 onPressed: () {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Siap terhubung ke Thermal Printer/PDF')),
+                    const SnackBar(
+                        content: Text('Siap terhubung ke Thermal Printer/PDF')),
                   );
                 },
                 icon: const Icon(Icons.print_rounded, color: Colors.white),
                 label: const Text(
                   'Cetak Label Thermal',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white),
+                  style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white),
                 ),
               ),
             )

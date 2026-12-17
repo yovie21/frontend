@@ -10,7 +10,8 @@ class LoginPage extends StatefulWidget {
   State<LoginPage> createState() => _LoginPageState();
 }
 
-class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMixin {
+class _LoginPageState extends State<LoginPage>
+    with SingleTickerProviderStateMixin {
   final _userCtrl = TextEditingController();
   final _passCtrl = TextEditingController();
   final _formKey = GlobalKey<FormState>();
@@ -32,7 +33,8 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
     _slideAnim = Tween<Offset>(
       begin: const Offset(0, 0.3),
       end: Offset.zero,
-    ).animate(CurvedAnimation(parent: _animController, curve: Curves.easeOutCubic));
+    ).animate(
+        CurvedAnimation(parent: _animController, curve: Curves.easeOutCubic));
     _animController.forward();
   }
 
@@ -72,9 +74,10 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
               Expanded(child: Text(auth.errorMessage ?? 'Login gagal')),
             ],
           ),
-          backgroundColor: const Color(0xFFDC2626),
+          backgroundColor: const Color(0xFFB83A32),
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
       );
     }
@@ -92,9 +95,9 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              Color(0xFF0F3826), // primary dark
+              Color(0xFF244B38), // primary dark
               Color(0xFF1A4D35),
-              Color(0xFF0F3826),
+              Color(0xFF244B38),
             ],
           ),
         ),
@@ -129,7 +132,7 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
                           child: const Icon(
                             Icons.store_rounded,
                             size: 50,
-                            color: Color(0xFF0F3826),
+                            color: Color(0xFF244B38),
                           ),
                         ),
                         const SizedBox(height: 24),
@@ -176,7 +179,7 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
                                 style: TextStyle(
                                   fontSize: 24,
                                   fontWeight: FontWeight.w800,
-                                  color: Color(0xFF0F172A),
+                                  color: Color(0xFF242A25),
                                 ),
                               ),
                               const SizedBox(height: 8),
@@ -184,7 +187,7 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
                                 'Masuk dengan akun Anda',
                                 style: TextStyle(
                                   fontSize: 14,
-                                  color: const Color(0xFF64748B),
+                                  color: const Color(0xFF6D746C),
                                 ),
                               ),
                               const SizedBox(height: 32),
@@ -196,9 +199,10 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
                                 textInputAction: TextInputAction.next,
                                 decoration: InputDecoration(
                                   labelText: 'Username',
-                                  prefixIcon: const Icon(Icons.person_outline_rounded),
+                                  prefixIcon:
+                                      const Icon(Icons.person_outline_rounded),
                                   filled: true,
-                                  fillColor: const Color(0xFFF8FAFC),
+                                  fillColor: const Color(0xFFF5F3EC),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(16),
                                     borderSide: BorderSide.none,
@@ -206,21 +210,21 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
                                   enabledBorder: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(16),
                                     borderSide: const BorderSide(
-                                      color: Color(0xFFE2E8F0),
+                                      color: Color(0xFFE5E1D6),
                                       width: 1,
                                     ),
                                   ),
                                   focusedBorder: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(16),
                                     borderSide: const BorderSide(
-                                      color: Color(0xFF0F3826),
+                                      color: Color(0xFF244B38),
                                       width: 2,
                                     ),
                                   ),
                                   errorBorder: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(16),
                                     borderSide: const BorderSide(
-                                      color: Color(0xFFDC2626),
+                                      color: Color(0xFFB83A32),
                                       width: 1,
                                     ),
                                   ),
@@ -240,18 +244,19 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
                                 onFieldSubmitted: (_) => _login(),
                                 decoration: InputDecoration(
                                   labelText: 'Password',
-                                  prefixIcon: const Icon(Icons.lock_outline_rounded),
+                                  prefixIcon:
+                                      const Icon(Icons.lock_outline_rounded),
                                   suffixIcon: IconButton(
                                     icon: Icon(
                                       _obscurePassword
                                           ? Icons.visibility_off_outlined
                                           : Icons.visibility_outlined,
                                     ),
-                                    onPressed: () => setState(
-                                        () => _obscurePassword = !_obscurePassword),
+                                    onPressed: () => setState(() =>
+                                        _obscurePassword = !_obscurePassword),
                                   ),
                                   filled: true,
-                                  fillColor: const Color(0xFFF8FAFC),
+                                  fillColor: const Color(0xFFF5F3EC),
                                   border: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(16),
                                     borderSide: BorderSide.none,
@@ -259,21 +264,21 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
                                   enabledBorder: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(16),
                                     borderSide: const BorderSide(
-                                      color: Color(0xFFE2E8F0),
+                                      color: Color(0xFFE5E1D6),
                                       width: 1,
                                     ),
                                   ),
                                   focusedBorder: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(16),
                                     borderSide: const BorderSide(
-                                      color: Color(0xFF0F3826),
+                                      color: Color(0xFF244B38),
                                       width: 2,
                                     ),
                                   ),
                                   errorBorder: OutlineInputBorder(
                                     borderRadius: BorderRadius.circular(16),
                                     borderSide: const BorderSide(
-                                      color: Color(0xFFDC2626),
+                                      color: Color(0xFFB83A32),
                                       width: 1,
                                     ),
                                   ),
@@ -290,9 +295,10 @@ class _LoginPageState extends State<LoginPage> with SingleTickerProviderStateMix
                                 child: ElevatedButton(
                                   onPressed: auth.isLoading ? null : _login,
                                   style: ElevatedButton.styleFrom(
-                                    backgroundColor: const Color(0xFF0F3826),
+                                    backgroundColor: const Color(0xFF244B38),
                                     foregroundColor: Colors.white,
-                                    disabledBackgroundColor: const Color(0xFF94A3B8),
+                                    disabledBackgroundColor:
+                                        const Color(0xFF92978F),
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(16),
                                     ),

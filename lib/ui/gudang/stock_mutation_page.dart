@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import '../../core/constants.dart';
 import 'package:provider/provider.dart';
-import '../../core/utils.dart';
 import '../../data/services/services.dart';
 import '../../providers/admin_provider.dart';
 
@@ -12,10 +12,96 @@ class StockMutationPage extends StatefulWidget {
 }
 
 class _StockMutationPageState extends State<StockMutationPage> {
+  static const _monthNames = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'Mei',
+    'Jun',
+    'Jul',
+    'Agu',
+    'Sep',
+    'Okt',
+    'Nov',
+    'Des',
+  ];
+
   bool _isLoading = false;
   List<dynamic> _transactions = [];
   int? _selectedProductId;
   String? _errorMessage;
+
+  Future<void> _selectProduct(List products) async {
+    final searchCtrl = TextEditingController();
+    final selectedId = await showDialog<int?>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) {
+          final query = searchCtrl.text.trim().toLowerCase();
+          final matches = products.where((p) =>
+              p.name.toLowerCase().contains(query) ||
+              p.sku.toLowerCase().contains(query) ||
+              (p.barcode?.toLowerCase().contains(query) ?? false));
+          return AlertDialog(
+            title: const Text('Pilih Produk'),
+            content: SizedBox(
+              width: 420,
+              height: 420,
+              child: Column(children: [
+                TextField(
+                  controller: searchCtrl,
+                  autofocus: true,
+                  decoration: InputDecoration(
+                    hintText: 'Cari nama, SKU, barcode...',
+                    prefixIcon: const Icon(Icons.search),
+                    suffixIcon: searchCtrl.text.isEmpty
+                        ? null
+                        : IconButton(
+                            icon: const Icon(Icons.clear),
+                            onPressed: () {
+                              searchCtrl.clear();
+                              setDialogState(() {});
+                            },
+                          ),
+                    border: const OutlineInputBorder(),
+                  ),
+                  onChanged: (_) => setDialogState(() {}),
+                ),
+                const SizedBox(height: 8),
+                Expanded(
+                  child: ListView(children: [
+                    ListTile(
+                      leading: const Icon(Icons.list_alt),
+                      title: const Text('Semua Produk'),
+                      onTap: () => Navigator.pop(dialogContext, null),
+                    ),
+                    ...matches.map((p) => ListTile(
+                          title: Text(p.name),
+                          subtitle: Text('SKU ${p.sku} · Stok ${p.stock}'),
+                          onTap: () => Navigator.pop(dialogContext, p.id),
+                        )),
+                  ]),
+                ),
+              ]),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () =>
+                    Navigator.pop(dialogContext, _selectedProductId),
+                child: const Text('Batal'),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+    searchCtrl.dispose();
+    if (selectedId != _selectedProductId) {
+      setState(() => _selectedProductId = selectedId);
+      await _loadData();
+    }
+  }
 
   @override
   void initState() {
@@ -60,7 +146,7 @@ class _StockMutationPageState extends State<StockMutationPage> {
     final admin = context.watch<AdminProvider>();
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         title: const Text(
           'Kartu & Mutasi Stok',
@@ -77,7 +163,7 @@ class _StockMutationPageState extends State<StockMutationPage> {
             padding: const EdgeInsets.all(16),
             decoration: const BoxDecoration(
               color: Colors.white,
-              border: Border(bottom: BorderSide(color: Color(0xFFE2E8F0))),
+              border: Border(bottom: BorderSide(color: AppColors.border)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -90,13 +176,17 @@ class _StockMutationPageState extends State<StockMutationPage> {
                         color: const Color(0xFFEFF6FF),
                         borderRadius: BorderRadius.circular(10),
                       ),
-                      child: const Icon(Icons.history_rounded, color: Color(0xFF2563EB), size: 20),
+                      child: const Icon(Icons.history_rounded,
+                          color: Color(0xFF2563EB), size: 20),
                     ),
                     const SizedBox(width: 10),
                     const Expanded(
                       child: Text(
                         'Filter Riwayat Produk',
-                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
+                        style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w800,
+                            color: AppColors.textPrimary),
                       ),
                     ),
                     if (_selectedProductId != null)
@@ -106,44 +196,35 @@ class _StockMutationPageState extends State<StockMutationPage> {
                           _loadData();
                         },
                         icon: const Icon(Icons.clear, size: 16),
-                        label: const Text('Reset', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700)),
+                        label: const Text('Reset',
+                            style: TextStyle(
+                                fontSize: 13, fontWeight: FontWeight.w700)),
                       ),
                   ],
                 ),
                 const SizedBox(height: 12),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF1F5F9),
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFFCBD5E1)),
+                OutlinedButton.icon(
+                  onPressed: () => _selectProduct(admin.products),
+                  icon: const Icon(Icons.search_rounded),
+                  label: Text(
+                    _selectedProductId == null
+                        ? 'Cari / Pilih Produk'
+                        : admin.products
+                                .where((p) => p.id == _selectedProductId)
+                                .map((p) => p.name)
+                                .firstOrNull ??
+                            'Pilih Produk',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
-                  child: DropdownButtonHideUnderline(
-                    child: DropdownButton<int?>(
-                      value: _selectedProductId,
-                      isExpanded: true,
-                      hint: const Text('Semua Produk (Semua Mutasi)', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600)),
-                      items: [
-                        const DropdownMenuItem<int?>(
-                          value: null,
-                          child: Text('Semua Produk', style: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFF0F172A))),
-                        ),
-                        ...admin.products.map(
-                          (p) => DropdownMenuItem<int?>(
-                            value: p.id,
-                            child: Text(
-                              '${p.name} (Stok: ${p.stock})',
-                              style: const TextStyle(fontWeight: FontWeight.w600),
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                        ),
-                      ],
-                      onChanged: (val) {
-                        setState(() => _selectedProductId = val);
-                        _loadData();
-                      },
-                    ),
+                  style: OutlinedButton.styleFrom(
+                    alignment: Alignment.centerLeft,
+                    minimumSize: const Size.fromHeight(48),
+                    foregroundColor: AppColors.textPrimary,
+                    backgroundColor: AppColors.borderLight,
+                    side: const BorderSide(color: AppColors.borderDark),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12)),
                   ),
                 ),
               ],
@@ -160,7 +241,8 @@ class _StockMutationPageState extends State<StockMutationPage> {
                       ? Center(
                           child: Padding(
                             padding: const EdgeInsets.all(24),
-                            child: Text('Error: $_errorMessage', textAlign: TextAlign.center),
+                            child: Text('Error: $_errorMessage',
+                                textAlign: TextAlign.center),
                           ),
                         )
                       : _transactions.isEmpty
@@ -170,11 +252,14 @@ class _StockMutationPageState extends State<StockMutationPage> {
                                 Center(
                                   child: Column(
                                     children: [
-                                      Icon(Icons.swap_vert_rounded, size: 56, color: Color(0xFF94A3B8)),
+                                      Icon(Icons.swap_vert_rounded,
+                                          size: 56, color: AppColors.textMuted),
                                       SizedBox(height: 12),
                                       Text(
                                         'Belum ada transaksi mutasi stok',
-                                        style: TextStyle(fontWeight: FontWeight.w700, color: Color(0xFF64748B)),
+                                        style: TextStyle(
+                                            fontWeight: FontWeight.w700,
+                                            color: AppColors.textSecondary),
                                       ),
                                     ],
                                   ),
@@ -184,23 +269,56 @@ class _StockMutationPageState extends State<StockMutationPage> {
                           : ListView.separated(
                               padding: const EdgeInsets.all(16),
                               itemCount: _transactions.length,
-                              separatorBuilder: (_, __) => const SizedBox(height: 10),
+                              separatorBuilder: (_, __) =>
+                                  const SizedBox(height: 10),
                               itemBuilder: (ctx, i) {
-                                final tx = _transactions[i] as Map<String, dynamic>;
+                                final tx =
+                                    _transactions[i] as Map<String, dynamic>;
                                 final int qtyChange = tx['qtyChange'] ?? 0;
-                                final String refType = tx['refType'] ?? 'adjust';
-                                final product = tx['product'] as Map<String, dynamic>?;
-                                final String prodName = product?['name'] ?? 'Produk';
+                                final String refType =
+                                    tx['refType'] ?? 'adjust';
+                                final product =
+                                    tx['product'] as Map<String, dynamic>?;
+                                final String prodName =
+                                    product?['name'] ?? 'Produk';
                                 final String sku = product?['sku'] ?? '-';
-                                final DateTime createdAt = DateTime.tryParse(tx['createdAt']?.toString() ?? '') ?? DateTime.now();
+                                final DateTime createdAt = (DateTime.tryParse(
+                                            tx['createdAt']?.toString() ??
+                                                '') ??
+                                        DateTime.now().toUtc())
+                                    .toUtc()
+                                    .add(const Duration(hours: 7));
+                                final String mutationNo =
+                                    tx['mutationNo']?.toString() ??
+                                        'MUT-${tx['id']}';
+                                final bool isSale = refType == 'sale';
+                                final String documentLabel = isSale
+                                    ? 'No. nota'
+                                    : refType == 'purchase'
+                                        ? 'No. PO'
+                                        : 'No. mutasi';
+                                final String displayReference = isSale
+                                    ? (tx['invoiceNo'] as String? ??
+                                        'TANPA NOTA • $mutationNo')
+                                    : refType == 'purchase'
+                                        ? (tx['poNo'] as String? ?? mutationNo)
+                                        : mutationNo;
+                                final DateTime wibDate = createdAt;
+                                final String wibDateLabel =
+                                    '${wibDate.day.toString().padLeft(2, '0')} '
+                                    '${_monthNames[wibDate.month - 1]} ${wibDate.year} '
+                                    '${wibDate.hour.toString().padLeft(2, '0')}:'
+                                    '${wibDate.minute.toString().padLeft(2, '0')} WIB';
 
                                 return _buildMutationCard(
                                   prodName: prodName,
                                   sku: sku,
                                   qtyChange: qtyChange,
                                   refType: refType,
-                                  refId: tx['refId'],
-                                  date: createdAt,
+                                  referenceNo: displayReference,
+                                  documentLabel: documentLabel,
+                                  mutationNo: mutationNo,
+                                  dateLabel: wibDateLabel,
                                 );
                               },
                             ),
@@ -216,28 +334,40 @@ class _StockMutationPageState extends State<StockMutationPage> {
     required String sku,
     required int qtyChange,
     required String refType,
-    required dynamic refId,
-    required DateTime date,
+    required String referenceNo,
+    required String documentLabel,
+    required String mutationNo,
+    required String dateLabel,
   }) {
     Color badgeBg;
     Color badgeColor;
     String badgeText;
+    String referenceLabel;
     IconData typeIcon;
 
     if (refType == 'purchase') {
-      badgeBg = const Color(0xFFECFDF5);
-      badgeColor = const Color(0xFF059669);
-      badgeText = 'KULAKAN PO${refId != null ? ' #$refId' : ''}';
+      badgeBg = AppColors.successBg;
+      badgeColor = AppColors.successFg;
+      badgeText = 'KULAKAN';
+      referenceLabel = referenceNo;
       typeIcon = Icons.arrow_downward_rounded;
     } else if (refType == 'sale') {
-      badgeBg = const Color(0xFFFEF2F2);
-      badgeColor = const Color(0xFFDC2626);
-      badgeText = 'PENJUALAN KASIR${refId != null ? ' #$refId' : ''}';
+      badgeBg = AppColors.alertBg;
+      badgeColor = AppColors.statusError;
+      badgeText = 'PENJUALAN';
+      referenceLabel = referenceNo;
       typeIcon = Icons.arrow_upward_rounded;
+    } else if (refType == 'return') {
+      badgeBg = AppColors.warnBg;
+      badgeColor = AppColors.statusWarning;
+      badgeText = 'RETUR';
+      referenceLabel = mutationNo;
+      typeIcon = Icons.assignment_return_rounded;
     } else {
-      badgeBg = const Color(0xFFFFFBEB);
-      badgeColor = const Color(0xFFD97706);
-      badgeText = 'PENYESUAIAN OPNAME';
+      badgeBg = AppColors.warnBg;
+      badgeColor = AppColors.statusWarning;
+      badgeText = 'OPNAME';
+      referenceLabel = mutationNo;
       typeIcon = Icons.tune_rounded;
     }
 
@@ -249,7 +379,7 @@ class _StockMutationPageState extends State<StockMutationPage> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(color: AppColors.border),
         boxShadow: const [
           BoxShadow(
             color: Color(0x040F172A),
@@ -282,7 +412,10 @@ class _StockMutationPageState extends State<StockMutationPage> {
                     Expanded(
                       child: Text(
                         prodName,
-                        style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: Color(0xFF0F172A)),
+                        style: const TextStyle(
+                            fontWeight: FontWeight.w800,
+                            fontSize: 14,
+                            color: AppColors.textPrimary),
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
@@ -291,37 +424,70 @@ class _StockMutationPageState extends State<StockMutationPage> {
                       style: TextStyle(
                         fontWeight: FontWeight.w900,
                         fontSize: 16,
-                        color: isPositive ? const Color(0xFF059669) : const Color(0xFFDC2626),
+                        color: isPositive
+                            ? AppColors.successFg
+                            : AppColors.statusError,
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 4),
-                Row(
+                Wrap(
+                  spacing: 7,
+                  runSpacing: 6,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
                         color: badgeBg,
-                        borderRadius: BorderRadius.circular(6),
+                        borderRadius: BorderRadius.circular(7),
                       ),
                       child: Text(
                         badgeText,
-                        style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: badgeColor),
+                        style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w800,
+                            color: badgeColor),
                       ),
                     ),
-                    const SizedBox(width: 8),
                     Text(
-                      'SKU: $sku',
-                      style: const TextStyle(fontSize: 11, color: Color(0xFF64748B), fontWeight: FontWeight.w600),
+                      '$documentLabel: $referenceLabel',
+                      style: const TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.textPrimary),
+                      softWrap: true,
+                    ),
+                    Text(
+                      'SKU $sku',
+                      style: const TextStyle(
+                          fontSize: 10,
+                          color: AppColors.textSecondary,
+                          fontWeight: FontWeight.w600),
                     ),
                   ],
                 ),
-                const SizedBox(height: 6),
-                Text(
-                  AppUtils.formatDate(date),
-                  style: const TextStyle(fontSize: 11, color: Color(0xFF94A3B8)),
+                const SizedBox(height: 7),
+                const Divider(height: 1),
+                const SizedBox(height: 7),
+                Row(
+                  children: [
+                    const Icon(Icons.schedule_rounded,
+                        size: 13, color: AppColors.textMuted),
+                    const SizedBox(width: 5),
+                    Text(
+                      dateLabel,
+                      style: const TextStyle(
+                          fontSize: 11, color: AppColors.textMuted),
+                    ),
+                  ],
                 ),
+                const SizedBox(height: 2),
+                Text('Nomor mutasi: $mutationNo',
+                    style: const TextStyle(
+                        fontSize: 10, color: AppColors.textMuted)),
               ],
             ),
           ),

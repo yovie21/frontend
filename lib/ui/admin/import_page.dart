@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/constants.dart';
 import '../../../data/services/services.dart';
 
 class ImportPage extends StatefulWidget {
@@ -20,7 +21,11 @@ class _ImportPageState extends State<ImportPage> {
   }
 
   List<Map<String, dynamic>> _parse(String text) {
-    final lines = text.split(RegExp(r'\r?\n')).map((l) => l.trim()).where((l) => l.isNotEmpty).toList();
+    final lines = text
+        .split(RegExp(r'\r?\n'))
+        .map((l) => l.trim())
+        .where((l) => l.isNotEmpty)
+        .toList();
     if (lines.isEmpty) return [];
     final header = lines.first.toLowerCase().contains('sku');
     final start = header ? 1 : 0;
@@ -51,7 +56,8 @@ class _ImportPageState extends State<ImportPage> {
     try {
       final r = await ImportService.importProducts(rows);
       if (!mounted) return;
-      setState(() => result = 'Baru ${r['created']} · update ${r['updated']} · gagal ${r['failed']}');
+      setState(() => result =
+          'Baru ${r['created']} · update ${r['updated']} · gagal ${r['failed']}');
     } catch (e) {
       if (mounted) setState(() => result = '$e');
     } finally {
@@ -62,19 +68,23 @@ class _ImportPageState extends State<ImportPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
-      appBar: AppBar(title: const Text('Import Produk CSV', style: TextStyle(fontWeight: FontWeight.w800))),
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+          title: const Text('Import Produk CSV',
+              style: TextStyle(fontWeight: FontWeight.w800))),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
-          const Text('Kolom: sku, name, price, costPrice, barcode, minStock, initialStock'),
+          const Text(
+              'Kolom: sku, name, price, costPrice, barcode, minStock, initialStock'),
           const SizedBox(height: 8),
           TextField(
             controller: csv,
             minLines: 8,
             maxLines: 16,
             decoration: const InputDecoration(
-              hintText: 'sku,nama,harga,modal,barcode,min,stok\nMIN001,Minyak 1L,18000,15000,,5,20',
+              hintText:
+                  'sku,nama,harga,modal,barcode,min,stok\nMIN001,Minyak 1L,18000,15000,,5,20',
               border: OutlineInputBorder(),
             ),
           ),
@@ -82,10 +92,16 @@ class _ImportPageState extends State<ImportPage> {
           FilledButton(
             onPressed: saving ? null : _save,
             child: saving
-                ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+                ? const SizedBox(
+                    width: 18,
+                    height: 18,
+                    child: CircularProgressIndicator(
+                        color: Colors.white, strokeWidth: 2))
                 : const Text('Import'),
           ),
-          if (result != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text(result!)),
+          if (result != null)
+            Padding(
+                padding: const EdgeInsets.only(top: 12), child: Text(result!)),
         ],
       ),
     );

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
+import '../../core/barcode_scanner_helper.dart';
 
 class CameraScannerPage extends StatefulWidget {
   final String title;
@@ -15,11 +16,7 @@ class CameraScannerPage extends StatefulWidget {
 }
 
 class _CameraScannerPageState extends State<CameraScannerPage> {
-  final MobileScannerController _controller = MobileScannerController(
-    detectionSpeed: DetectionSpeed.noDuplicates,
-    facing: CameraFacing.back,
-    torchEnabled: false,
-  );
+  final MobileScannerController _controller = createRetailScannerController();
 
   bool _isScanned = false;
 
@@ -31,10 +28,9 @@ class _CameraScannerPageState extends State<CameraScannerPage> {
 
   void _onDetect(BarcodeCapture capture) {
     if (_isScanned) return;
-    final barcode = capture.barcodes.firstOrNull;
-    final code = barcode?.rawValue?.trim();
+    final code = extractRetailBarcode(capture);
 
-    if (code != null && code.isNotEmpty) {
+    if (code != null) {
       _isScanned = true;
       HapticFeedback.mediumImpact();
       Navigator.of(context).pop(code);
@@ -65,18 +61,23 @@ class _CameraScannerPageState extends State<CameraScannerPage> {
                           color: Colors.red.withOpacity(0.15),
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(Icons.camera_alt_outlined, color: Colors.redAccent, size: 32),
+                        child: const Icon(Icons.camera_alt_outlined,
+                            color: Colors.redAccent, size: 32),
                       ),
                       const SizedBox(height: 16),
                       const Text(
                         'Izin Kamera Diperlukan',
-                        style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                        style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold),
                       ),
                       const SizedBox(height: 8),
                       Text(
                         'Pastikan izin kamera sudah diberikan di pengaturan HP untuk memindai barcode.',
                         textAlign: TextAlign.center,
-                        style: TextStyle(color: Colors.white.withOpacity(0.7), fontSize: 13),
+                        style: TextStyle(
+                            color: Colors.white.withOpacity(0.7), fontSize: 13),
                       ),
                       const SizedBox(height: 20),
                       ElevatedButton(
@@ -100,16 +101,19 @@ class _CameraScannerPageState extends State<CameraScannerPage> {
               children: [
                 // Top Action Bar
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       IconButton(
                         style: IconButton.styleFrom(
                           backgroundColor: Colors.black45,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                          shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12)),
                         ),
-                        icon: const Icon(Icons.arrow_back_rounded, color: Colors.white),
+                        icon: const Icon(Icons.arrow_back_rounded,
+                            color: Colors.white),
                         onPressed: () => Navigator.of(context).pop(),
                       ),
                       Text(
@@ -126,14 +130,20 @@ class _CameraScannerPageState extends State<CameraScannerPage> {
                           ValueListenableBuilder<MobileScannerState>(
                             valueListenable: _controller,
                             builder: (context, state, child) {
-                              final isTorchOn = state.torchState == TorchState.on;
+                              final isTorchOn =
+                                  state.torchState == TorchState.on;
                               return IconButton(
                                 style: IconButton.styleFrom(
-                                  backgroundColor: isTorchOn ? const Color(0xFF10B981) : Colors.black45,
-                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                  backgroundColor: isTorchOn
+                                      ? const Color(0xFF10B981)
+                                      : Colors.black45,
+                                  shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12)),
                                 ),
                                 icon: Icon(
-                                  isTorchOn ? Icons.flash_on_rounded : Icons.flash_off_rounded,
+                                  isTorchOn
+                                      ? Icons.flash_on_rounded
+                                      : Icons.flash_off_rounded,
                                   color: Colors.white,
                                   size: 20,
                                 ),
@@ -145,9 +155,11 @@ class _CameraScannerPageState extends State<CameraScannerPage> {
                           IconButton(
                             style: IconButton.styleFrom(
                               backgroundColor: Colors.black45,
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                              shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12)),
                             ),
-                            icon: const Icon(Icons.cameraswitch_rounded, color: Colors.white, size: 20),
+                            icon: const Icon(Icons.cameraswitch_rounded,
+                                color: Colors.white, size: 20),
                             onPressed: () => _controller.switchCamera(),
                           ),
                         ],
@@ -164,7 +176,8 @@ class _CameraScannerPageState extends State<CameraScannerPage> {
                     width: 280,
                     height: 180,
                     decoration: BoxDecoration(
-                      border: Border.all(color: Colors.white.withOpacity(0.3), width: 1),
+                      border: Border.all(
+                          color: Colors.white.withOpacity(0.3), width: 1),
                       borderRadius: BorderRadius.circular(18),
                     ),
                     child: Stack(
@@ -178,10 +191,13 @@ class _CameraScannerPageState extends State<CameraScannerPage> {
                             height: 24,
                             decoration: const BoxDecoration(
                               border: Border(
-                                top: BorderSide(color: Color(0xFF10B981), width: 3.5),
-                                left: BorderSide(color: Color(0xFF10B981), width: 3.5),
+                                top: BorderSide(
+                                    color: Color(0xFF10B981), width: 3.5),
+                                left: BorderSide(
+                                    color: Color(0xFF10B981), width: 3.5),
                               ),
-                              borderRadius: BorderRadius.only(topLeft: Radius.circular(18)),
+                              borderRadius: BorderRadius.only(
+                                  topLeft: Radius.circular(18)),
                             ),
                           ),
                         ),
@@ -193,10 +209,13 @@ class _CameraScannerPageState extends State<CameraScannerPage> {
                             height: 24,
                             decoration: const BoxDecoration(
                               border: Border(
-                                top: BorderSide(color: Color(0xFF10B981), width: 3.5),
-                                right: BorderSide(color: Color(0xFF10B981), width: 3.5),
+                                top: BorderSide(
+                                    color: Color(0xFF10B981), width: 3.5),
+                                right: BorderSide(
+                                    color: Color(0xFF10B981), width: 3.5),
                               ),
-                              borderRadius: BorderRadius.only(topRight: Radius.circular(18)),
+                              borderRadius: BorderRadius.only(
+                                  topRight: Radius.circular(18)),
                             ),
                           ),
                         ),
@@ -208,10 +227,13 @@ class _CameraScannerPageState extends State<CameraScannerPage> {
                             height: 24,
                             decoration: const BoxDecoration(
                               border: Border(
-                                bottom: BorderSide(color: Color(0xFF10B981), width: 3.5),
-                                left: BorderSide(color: Color(0xFF10B981), width: 3.5),
+                                bottom: BorderSide(
+                                    color: Color(0xFF10B981), width: 3.5),
+                                left: BorderSide(
+                                    color: Color(0xFF10B981), width: 3.5),
                               ),
-                              borderRadius: BorderRadius.only(bottomLeft: Radius.circular(18)),
+                              borderRadius: BorderRadius.only(
+                                  bottomLeft: Radius.circular(18)),
                             ),
                           ),
                         ),
@@ -223,10 +245,13 @@ class _CameraScannerPageState extends State<CameraScannerPage> {
                             height: 24,
                             decoration: const BoxDecoration(
                               border: Border(
-                                bottom: BorderSide(color: Color(0xFF10B981), width: 3.5),
-                                right: BorderSide(color: Color(0xFF10B981), width: 3.5),
+                                bottom: BorderSide(
+                                    color: Color(0xFF10B981), width: 3.5),
+                                right: BorderSide(
+                                    color: Color(0xFF10B981), width: 3.5),
                               ),
-                              borderRadius: BorderRadius.only(bottomRight: Radius.circular(18)),
+                              borderRadius: BorderRadius.only(
+                                  bottomRight: Radius.circular(18)),
                             ),
                           ),
                         ),
@@ -263,7 +288,8 @@ class _CameraScannerPageState extends State<CameraScannerPage> {
                 // Bottom Hint
                 Container(
                   margin: const EdgeInsets.fromLTRB(24, 0, 24, 28),
-                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
                   decoration: BoxDecoration(
                     color: Colors.black.withOpacity(0.65),
                     borderRadius: BorderRadius.circular(16),
@@ -272,7 +298,8 @@ class _CameraScannerPageState extends State<CameraScannerPage> {
                   child: const Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Icon(Icons.qr_code_scanner_rounded, color: Color(0xFF10B981), size: 20),
+                      Icon(Icons.qr_code_scanner_rounded,
+                          color: Color(0xFF10B981), size: 20),
                       SizedBox(width: 10),
                       Flexible(
                         child: Text(

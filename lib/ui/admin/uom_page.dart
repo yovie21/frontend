@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/constants.dart';
 import 'package:provider/provider.dart';
 import '../../../data/models/models.dart';
 import '../../../providers/admin_provider.dart';
@@ -47,8 +48,11 @@ class _UomPageState extends State<UomPage> {
       backgroundColor: Colors.transparent,
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setM) {
-          final previewSymbol = symbolCtrl.text.trim().isEmpty ? 'PCS' : symbolCtrl.text.trim().toUpperCase();
-          final previewName = nameCtrl.text.trim().isEmpty ? 'Pieces' : nameCtrl.text.trim();
+          final previewSymbol = symbolCtrl.text.trim().isEmpty
+              ? 'PCS'
+              : symbolCtrl.text.trim().toUpperCase();
+          final previewName =
+              nameCtrl.text.trim().isEmpty ? 'Pieces' : nameCtrl.text.trim();
 
           return Container(
             decoration: const BoxDecoration(
@@ -71,7 +75,7 @@ class _UomPageState extends State<UomPage> {
                       width: 40,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: const Color(0xFFE2E8F0),
+                        color: const Color(0xFFE5E1D6),
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
@@ -86,15 +90,18 @@ class _UomPageState extends State<UomPage> {
                           color: const Color(0xFFEFF6FF),
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        child: const Icon(Icons.straighten_rounded, color: Color(0xFF2563EB), size: 20),
+                        child: const Icon(Icons.straighten_rounded,
+                            color: Color(0xFF2563EB), size: 20),
                       ),
                       const SizedBox(width: 12),
                       Text(
-                        uom == null ? 'Tambah Satuan (UOM)' : 'Edit Satuan (UOM)',
+                        uom == null
+                            ? 'Tambah Satuan (UOM)'
+                            : 'Edit Satuan (UOM)',
                         style: const TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w800,
-                          color: Color(0xFF0F172A),
+                          color: Color(0xFF242A25),
                           letterSpacing: -0.3,
                         ),
                       ),
@@ -104,11 +111,12 @@ class _UomPageState extends State<UomPage> {
 
                   // Live Preview Card
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 16, vertical: 12),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF8FAFC),
+                      color: const Color(0xFFF5F3EC),
                       borderRadius: BorderRadius.circular(14),
-                      border: Border.all(color: const Color(0xFFE2E8F0)),
+                      border: Border.all(color: const Color(0xFFE5E1D6)),
                     ),
                     child: Row(
                       children: [
@@ -117,7 +125,7 @@ class _UomPageState extends State<UomPage> {
                           height: 48,
                           decoration: BoxDecoration(
                             gradient: const LinearGradient(
-                              colors: [Color(0xFF0F3826), Color(0xFF1B5E3C)],
+                              colors: [Color(0xFF244B38), Color(0xFF315C45)],
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
                             ),
@@ -132,7 +140,9 @@ class _UomPageState extends State<UomPage> {
                           ),
                           child: Center(
                             child: Text(
-                              previewSymbol.length > 4 ? previewSymbol.substring(0, 3) : previewSymbol,
+                              previewSymbol.length > 4
+                                  ? previewSymbol.substring(0, 3)
+                                  : previewSymbol,
                               style: const TextStyle(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w900,
@@ -149,15 +159,25 @@ class _UomPageState extends State<UomPage> {
                             children: [
                               const Text(
                                 'PRATINJAU TAMPILAN',
-                                style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: Color(0xFF94A3B8), letterSpacing: 0.5),
+                                style: TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w800,
+                                    color: Color(0xFF92978F),
+                                    letterSpacing: 0.5),
                               ),
                               Text(
                                 previewName,
-                                style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
+                                style: const TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w800,
+                                    color: Color(0xFF242A25)),
                               ),
                               Text(
                                 'Simbol: $previewSymbol',
-                                style: const TextStyle(fontSize: 11.5, color: Color(0xFF64748B), fontWeight: FontWeight.w600),
+                                style: const TextStyle(
+                                    fontSize: 11.5,
+                                    color: Color(0xFF6D746C),
+                                    fontWeight: FontWeight.w600),
                               ),
                             ],
                           ),
@@ -170,7 +190,11 @@ class _UomPageState extends State<UomPage> {
                   // Quick Suggestion Chips
                   const Text(
                     'PILIHAN CEPAT SATUAN TOKO:',
-                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Color(0xFF94A3B8), letterSpacing: 0.5),
+                    style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFF92978F),
+                        letterSpacing: 0.5),
                   ),
                   const SizedBox(height: 8),
                   Wrap(
@@ -187,12 +211,17 @@ class _UomPageState extends State<UomPage> {
                           });
                         },
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 5),
                           decoration: BoxDecoration(
-                            color: isSelected ? const Color(0xFF0F3826) : const Color(0xFFF1F5F9),
+                            color: isSelected
+                                ? const Color(0xFF244B38)
+                                : const Color(0xFFEEEAE0),
                             borderRadius: BorderRadius.circular(10),
                             border: Border.all(
-                              color: isSelected ? const Color(0xFF0F3826) : const Color(0xFFE2E8F0),
+                              color: isSelected
+                                  ? const Color(0xFF244B38)
+                                  : const Color(0xFFE5E1D6),
                             ),
                           ),
                           child: Text(
@@ -200,7 +229,9 @@ class _UomPageState extends State<UomPage> {
                             style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w700,
-                              color: isSelected ? Colors.white : const Color(0xFF334155),
+                              color: isSelected
+                                  ? Colors.white
+                                  : const Color(0xFF242A25),
                             ),
                           ),
                         ),
@@ -232,10 +263,11 @@ class _UomPageState extends State<UomPage> {
                   const SizedBox(height: 24),
                   ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF0F3826),
+                      backgroundColor: const Color(0xFF244B38),
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       elevation: 0,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14)),
                     ),
                     onPressed: isSaving
                         ? null
@@ -248,17 +280,30 @@ class _UomPageState extends State<UomPage> {
                             final admin = context.read<AdminProvider>();
                             Navigator.pop(ctx);
                             bool ok = uom == null
-                                ? await admin.createUom(name, symbol: symbol.isEmpty ? null : symbol)
-                                : await admin.updateUom(uom.id, name, symbol: symbol.isEmpty ? null : symbol);
+                                ? await admin.createUom(name,
+                                    symbol: symbol.isEmpty ? null : symbol)
+                                : await admin.updateUom(uom.id, name,
+                                    symbol: symbol.isEmpty ? null : symbol);
                             if (mounted && !ok) {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(backgroundColor: const Color(0xFFDC2626), content: Text(admin.errorMessage ?? 'Gagal menyimpan satuan')),
+                                SnackBar(
+                                    backgroundColor: const Color(0xFFB83A32),
+                                    content: Text(admin.errorMessage ??
+                                        'Gagal menyimpan satuan')),
                               );
                             }
                           },
                     child: isSaving
-                        ? const SizedBox(height: 22, width: 22, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                        : const Text('Simpan Satuan', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: Colors.white)),
+                        ? const SizedBox(
+                            height: 22,
+                            width: 22,
+                            child: CircularProgressIndicator(
+                                strokeWidth: 2, color: Colors.white))
+                        : const Text('Simpan Satuan',
+                            style: TextStyle(
+                                fontWeight: FontWeight.w800,
+                                fontSize: 15,
+                                color: Colors.white)),
                   ),
                 ],
               ),
@@ -273,29 +318,35 @@ class _UomPageState extends State<UomPage> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.background,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Hapus Satuan', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
+        title: const Text('Hapus Satuan',
+            style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
         content: Text(
           'Yakin ingin menghapus satuan "${u.name} (${u.symbol ?? '-'})"?',
-          style: const TextStyle(color: Color(0xFF64748B), fontSize: 14),
+          style: const TextStyle(color: Color(0xFF6D746C), fontSize: 14),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Batal', style: TextStyle(color: Color(0xFF64748B), fontWeight: FontWeight.w600)),
+            child: const Text('Batal',
+                style: TextStyle(
+                    color: Color(0xFF6D746C), fontWeight: FontWeight.w600)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFDC2626),
+              backgroundColor: const Color(0xFFB83A32),
               elevation: 0,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10)),
             ),
             onPressed: () {
               Navigator.pop(ctx);
               context.read<AdminProvider>().deleteUom(u.id);
             },
-            child: const Text('Hapus', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+            child: const Text('Hapus',
+                style: TextStyle(
+                    color: Colors.white, fontWeight: FontWeight.w700)),
           ),
         ],
       ),
@@ -304,12 +355,17 @@ class _UomPageState extends State<UomPage> {
 
   _UomPalette _getUomPalette(String symbol) {
     final s = symbol.toUpperCase().trim();
-    if (s == 'DUS' || s == 'KRT' || s == 'SLOP' || s == 'PACK' || s == 'RNT' || s == 'KOTAK') {
+    if (s == 'DUS' ||
+        s == 'KRT' ||
+        s == 'SLOP' ||
+        s == 'PACK' ||
+        s == 'RNT' ||
+        s == 'KOTAK') {
       return _UomPalette(
-        gradient: const [Color(0xFF92400E), Color(0xFFD97706)],
+        gradient: const [Color(0xFF92400E), Color(0xFF9A681A)],
         label: 'Grosir / Paket',
-        badgeBg: const Color(0xFFFFFBEB),
-        badgeFg: const Color(0xFFB45309),
+        badgeBg: const Color(0xFFFFF6E4),
+        badgeFg: const Color(0xFF8B611D),
         badgeBorder: const Color(0xFFFDE68A),
       );
     }
@@ -323,9 +379,9 @@ class _UomPageState extends State<UomPage> {
       );
     }
     return _UomPalette(
-      gradient: const [Color(0xFF0F3826), Color(0xFF1B5E3C)],
+      gradient: const [Color(0xFF244B38), Color(0xFF315C45)],
       label: 'Satuan Eceran',
-      badgeBg: const Color(0xFFECFDF5),
+      badgeBg: const Color(0xFFEAF2E8),
       badgeFg: const Color(0xFF065F46),
       badgeBorder: const Color(0xFFA7F3D0),
     );
@@ -337,13 +393,14 @@ class _UomPageState extends State<UomPage> {
     final uoms = admin.uoms.where((u) {
       if (_searchQuery.isEmpty) return true;
       final q = _searchQuery.toLowerCase();
-      return u.name.toLowerCase().contains(q) || (u.symbol ?? '').toLowerCase().contains(q);
+      return u.name.toLowerCase().contains(q) ||
+          (u.symbol ?? '').toLowerCase().contains(q);
     }).toList();
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.background,
         elevation: 0,
         scrolledUnderElevation: 0,
         title: Row(
@@ -353,7 +410,7 @@ class _UomPageState extends State<UomPage> {
               style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w800,
-                color: Color(0xFF0F172A),
+                color: Color(0xFF242A25),
                 letterSpacing: -0.4,
               ),
             ),
@@ -379,10 +436,11 @@ class _UomPageState extends State<UomPage> {
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _showForm(),
-        backgroundColor: const Color(0xFF0F3826),
+        backgroundColor: const Color(0xFF244B38),
         elevation: 4,
         icon: const Icon(Icons.add_rounded, color: Colors.white),
-        label: const Text('Tambah Satuan', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+        label: const Text('Tambah Satuan',
+            style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
       ),
       body: Column(
         children: [
@@ -394,7 +452,7 @@ class _UomPageState extends State<UomPage> {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: const Color(0xFFE2E8F0)),
+                border: Border.all(color: const Color(0xFFE5E1D6)),
                 boxShadow: const [
                   BoxShadow(
                     color: Color(0x040F172A),
@@ -407,11 +465,14 @@ class _UomPageState extends State<UomPage> {
                 controller: _searchCtrl,
                 decoration: InputDecoration(
                   hintText: 'Cari satuan (nama atau simbol)...',
-                  hintStyle: const TextStyle(fontSize: 13.5, color: Color(0xFF94A3B8)),
-                  prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFF64748B), size: 20),
+                  hintStyle:
+                      const TextStyle(fontSize: 13.5, color: Color(0xFF92978F)),
+                  prefixIcon: const Icon(Icons.search_rounded,
+                      color: Color(0xFF6D746C), size: 20),
                   suffixIcon: _searchQuery.isNotEmpty
                       ? IconButton(
-                          icon: const Icon(Icons.clear_rounded, size: 18, color: Color(0xFF94A3B8)),
+                          icon: const Icon(Icons.clear_rounded,
+                              size: 18, color: Color(0xFF92978F)),
                           onPressed: () {
                             _searchCtrl.clear();
                             setState(() => _searchQuery = '');
@@ -419,7 +480,8 @@ class _UomPageState extends State<UomPage> {
                         )
                       : null,
                   border: InputBorder.none,
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  contentPadding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                 ),
                 onChanged: (v) => setState(() => _searchQuery = v),
               ),
@@ -432,18 +494,22 @@ class _UomPageState extends State<UomPage> {
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
               child: Builder(builder: (context) {
                 final usedCount = admin.uoms.where((u) {
-                  return admin.products.any((p) => p.uomId == u.id || (p.productUoms != null && p.productUoms!.any((pu) => pu['uomId'] == u.id)));
+                  return admin.products.any((p) =>
+                      p.uomId == u.id ||
+                      (p.productUoms != null &&
+                          p.productUoms!.any((pu) => pu['uomId'] == u.id)));
                 }).length;
 
                 return Row(
                   children: [
                     Expanded(
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 8),
                         decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: const Color(0xFFE2E8F0)),
+                          border: Border.all(color: const Color(0xFFE5E1D6)),
                         ),
                         child: Row(
                           children: [
@@ -453,16 +519,24 @@ class _UomPageState extends State<UomPage> {
                                 color: const Color(0xFFEFF6FF),
                                 borderRadius: BorderRadius.circular(8),
                               ),
-                              child: const Icon(Icons.straighten_rounded, color: Color(0xFF2563EB), size: 16),
+                              child: const Icon(Icons.straighten_rounded,
+                                  color: Color(0xFF2563EB), size: 16),
                             ),
                             const SizedBox(width: 8),
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text('Total Satuan', style: TextStyle(fontSize: 10, color: Color(0xFF64748B), fontWeight: FontWeight.w600)),
+                                const Text('Total Satuan',
+                                    style: TextStyle(
+                                        fontSize: 10,
+                                        color: Color(0xFF6D746C),
+                                        fontWeight: FontWeight.w600)),
                                 Text(
                                   '${admin.uoms.length}',
-                                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
+                                  style: const TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w800,
+                                      color: Color(0xFF242A25)),
                                 ),
                               ],
                             ),
@@ -473,30 +547,39 @@ class _UomPageState extends State<UomPage> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 12, vertical: 8),
                         decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: const Color(0xFFE2E8F0)),
+                          border: Border.all(color: const Color(0xFFE5E1D6)),
                         ),
                         child: Row(
                           children: [
                             Container(
                               padding: const EdgeInsets.all(6),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFECFDF5),
+                                color: const Color(0xFFEAF2E8),
                                 borderRadius: BorderRadius.circular(8),
                               ),
-                              child: const Icon(Icons.check_circle_rounded, color: Color(0xFF059669), size: 16),
+                              child: const Icon(Icons.check_circle_rounded,
+                                  color: Color(0xFF315C45), size: 16),
                             ),
                             const SizedBox(width: 8),
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                const Text('Aktif Digunakan', style: TextStyle(fontSize: 10, color: Color(0xFF64748B), fontWeight: FontWeight.w600)),
+                                const Text('Aktif Digunakan',
+                                    style: TextStyle(
+                                        fontSize: 10,
+                                        color: Color(0xFF6D746C),
+                                        fontWeight: FontWeight.w600)),
                                 Text(
                                   '$usedCount Satuan',
-                                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
+                                  style: const TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w800,
+                                      color: Color(0xFF242A25)),
                                 ),
                               ],
                             ),
@@ -522,17 +605,21 @@ class _UomPageState extends State<UomPage> {
                             width: 64,
                             height: 64,
                             decoration: BoxDecoration(
-                              color: const Color(0xFFF1F5F9),
+                              color: const Color(0xFFEEEAE0),
                               borderRadius: BorderRadius.circular(20),
                             ),
-                            child: const Icon(Icons.straighten_outlined, size: 32, color: Color(0xFF94A3B8)),
+                            child: const Icon(Icons.straighten_outlined,
+                                size: 32, color: Color(0xFF92978F)),
                           ),
                           const SizedBox(height: 12),
                           Text(
                             _searchQuery.isNotEmpty
                                 ? 'Tidak ada satuan sesuai "$_searchQuery"'
                                 : 'Belum ada satuan yang dibuat',
-                            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: Color(0xFF475569)),
+                            style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                                fontSize: 15,
+                                color: Color(0xFF6D746C)),
                           ),
                         ],
                       ),
@@ -544,12 +631,13 @@ class _UomPageState extends State<UomPage> {
                       itemBuilder: (ctx, i) {
                         final u = uoms[i];
                         final symbol = (u.symbol ?? u.name).toUpperCase();
-                        
+
                         // Count products using this UOM (either as base UOM or in multi-uom)
                         final usedCount = admin.products.where((p) {
                           if (p.uomId == u.id) return true;
                           if (p.productUoms != null) {
-                            return p.productUoms!.any((pu) => pu['uomId'] == u.id);
+                            return p.productUoms!
+                                .any((pu) => pu['uomId'] == u.id);
                           }
                           return false;
                         }).length;
@@ -572,7 +660,8 @@ class _UomPageState extends State<UomPage> {
                                   borderRadius: BorderRadius.circular(14),
                                   boxShadow: [
                                     BoxShadow(
-                                      color: palette.gradient.first.withOpacity(0.2),
+                                      color: palette.gradient.first
+                                          .withOpacity(0.2),
                                       blurRadius: 8,
                                       offset: const Offset(0, 3),
                                     ),
@@ -580,7 +669,9 @@ class _UomPageState extends State<UomPage> {
                                 ),
                                 child: Center(
                                   child: Text(
-                                    symbol.length > 4 ? symbol.substring(0, 3) : symbol,
+                                    symbol.length > 4
+                                        ? symbol.substring(0, 3)
+                                        : symbol,
                                     style: const TextStyle(
                                       fontSize: 13,
                                       fontWeight: FontWeight.w900,
@@ -603,7 +694,7 @@ class _UomPageState extends State<UomPage> {
                                       style: const TextStyle(
                                         fontWeight: FontWeight.w800,
                                         fontSize: 15.5,
-                                        color: Color(0xFF0F172A),
+                                        color: Color(0xFF242A25),
                                         letterSpacing: -0.2,
                                       ),
                                     ),
@@ -613,11 +704,14 @@ class _UomPageState extends State<UomPage> {
                                       runSpacing: 4,
                                       children: [
                                         Container(
-                                          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 7, vertical: 2),
                                           decoration: BoxDecoration(
                                             color: palette.badgeBg,
-                                            borderRadius: BorderRadius.circular(6),
-                                            border: Border.all(color: palette.badgeBorder),
+                                            borderRadius:
+                                                BorderRadius.circular(6),
+                                            border: Border.all(
+                                                color: palette.badgeBorder),
                                           ),
                                           child: Text(
                                             palette.label,
@@ -629,17 +723,19 @@ class _UomPageState extends State<UomPage> {
                                           ),
                                         ),
                                         Container(
-                                          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 7, vertical: 2),
                                           decoration: BoxDecoration(
-                                            color: const Color(0xFFF1F5F9),
-                                            borderRadius: BorderRadius.circular(6),
+                                            color: const Color(0xFFEEEAE0),
+                                            borderRadius:
+                                                BorderRadius.circular(6),
                                           ),
                                           child: Text(
                                             '$usedCount Produk',
                                             style: const TextStyle(
                                               fontSize: 10.5,
                                               fontWeight: FontWeight.w700,
-                                              color: Color(0xFF475569),
+                                              color: Color(0xFF6D746C),
                                             ),
                                           ),
                                         ),
@@ -656,11 +752,13 @@ class _UomPageState extends State<UomPage> {
                                 child: Container(
                                   padding: const EdgeInsets.all(8),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFFF8FAFC),
+                                    color: const Color(0xFFF5F3EC),
                                     borderRadius: BorderRadius.circular(10),
-                                    border: Border.all(color: const Color(0xFFE2E8F0)),
+                                    border: Border.all(
+                                        color: const Color(0xFFE5E1D6)),
                                   ),
-                                  child: const Icon(Icons.edit_outlined, size: 18, color: Color(0xFF0F3826)),
+                                  child: const Icon(Icons.edit_outlined,
+                                      size: 18, color: Color(0xFF244B38)),
                                 ),
                               ),
                               const SizedBox(width: 8),
@@ -670,11 +768,15 @@ class _UomPageState extends State<UomPage> {
                                 child: Container(
                                   padding: const EdgeInsets.all(8),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFFFEF2F2),
+                                    color: const Color(0xFFFFF0ED),
                                     borderRadius: BorderRadius.circular(10),
-                                    border: Border.all(color: const Color(0xFFFECACA)),
+                                    border: Border.all(
+                                        color: const Color(0xFFFECACA)),
                                   ),
-                                  child: const Icon(Icons.delete_outline_rounded, size: 18, color: Color(0xFFDC2626)),
+                                  child: const Icon(
+                                      Icons.delete_outline_rounded,
+                                      size: 18,
+                                      color: Color(0xFFB83A32)),
                                 ),
                               ),
                             ],

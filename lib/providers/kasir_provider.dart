@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/http_client.dart';
 import '../../data/services/services.dart';
 import '../../data/models/models.dart';
 import '../../data/dto/dto.dart';
@@ -7,16 +8,20 @@ class KasirProvider extends ChangeNotifier {
   List<Product> _products = [];
   final List<Map<String, dynamic>> _cart = [];
   List<Sale> _salesHistory = [];
+  String? _salesHistoryError;
   bool _isLoading = false;
+  bool _isCheckingOut = false;
   String? _errorMessage;
 
   List<Product> get products => _products;
   List<Map<String, dynamic>> get cart => _cart;
   List<Sale> get salesHistory => _salesHistory;
+  String? get salesHistoryError => _salesHistoryError;
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
 
-  double get subtotal => _cart.fold(0, (sum, item) => sum + ((item['price'] as double) * (item['qty'] as int)));
+  double get subtotal => _cart.fold(0,
+      (sum, item) => sum + ((item['price'] as double) * (item['qty'] as int)));
 
   Future<void> fetchProducts({String? query, bool forceRefresh = false}) async {
     if (_products.isEmpty) {
@@ -48,7 +53,8 @@ class KasirProvider extends ChangeNotifier {
     return (p.stock - _getUsedBaseStock(p.id)).clamp(0, p.stock);
   }
 
-  bool addToCart(Product p, {double? customPrice, String? uomSymbol, int conversionFactor = 1}) {
+  bool addToCart(Product p,
+      {double? customPrice, String? uomSymbol, int conversionFactor = 1}) {
     final cartKey = '${p.id}_${uomSymbol ?? 'base'}';
     final idx = _cart.indexWhere((i) => i['key'] == cartKey);
     final selectedPrice = customPrice ?? p.price;
@@ -113,32 +119,46 @@ class KasirProvider extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<Sale?> checkout(double cashPaid, {double discount = 0, String paymentMethod = 'tunai'}) async {
+  Future<Sale?> checkout(double cashPaid,
+      {double discount = 0, String paymentMethod = 'tunai'}) async {
     final due = (subtotal - discount).clamp(0, double.infinity);
     final paid = paymentMethod == 'tunai' ? cashPaid : due;
-    if (_cart.isEmpty || (paymentMethod == 'tunai' && paid < due)) return null;
+    if (_cart.isEmpty ||
+        _isCheckingOut ||
+        (paymentMethod == 'tunai' && paid < due)) return null;
+    _isCheckingOut = true;
     _isLoading = true;
     _errorMessage = null;
     notifyListeners();
     try {
-      final items = _cart.map((i) => {
-        'productId': i['id'],
-        'qty': i['qty'],
-        'unitPrice': i['price'],
-        'conversionFactor': i['conversionFactor'] ?? 1,
-        'uomSymbol': i['uomSymbol'],
-        'discount': 0.0,
-      }).toList();
+      final items = _cart
+          .map((i) => {
+                'productId': i['id'],
+                'qty': i['qty'],
+                'unitPrice': i['price'],
+                'conversionFactor': i['conversionFactor'] ?? 1,
+                'uomSymbol': i['uomSymbol'],
+                'discount': 0.0,
+              })
+          .toList();
 
-      final dto = CheckoutDto(items: items, cashPaid: paid.toDouble(), discount: discount, paymentMethod: paymentMethod);
-      final sale = await SaleService.checkout(dto);
+      final dto = CheckoutDto(
+          items: items,
+          cashPaid: paid.toDouble(),
+          discount: discount,
+          paymentMethod: paymentMethod);
+      final key = await HttpClient.checkoutKey();
+      final sale = await SaleService.checkout(dto, idempotencyKey: key);
+      await HttpClient.rotateCheckoutKey();
       _cart.clear();
-      await fetchProducts();
+      notifyListeners();
+      fetchProducts(forceRefresh: true);
       return sale;
     } catch (e) {
       _errorMessage = e.toString().replaceAll('Exception: ', '');
       return null;
     } finally {
+      _isCheckingOut = false;
       _isLoading = false;
       notifyListeners();
     }
@@ -146,11 +166,12 @@ class KasirProvider extends ChangeNotifier {
 
   Future<void> fetchSalesHistory() async {
     _isLoading = true;
+    _salesHistoryError = null;
     notifyListeners();
     try {
       _salesHistory = await SaleService.getSales();
     } catch (e) {
-      _errorMessage = e.toString().replaceAll('Exception: ', '');
+      _salesHistoryError = e.toString().replaceAll('Exception: ', '');
     } finally {
       _isLoading = false;
       notifyListeners();

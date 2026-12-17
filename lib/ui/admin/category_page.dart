@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/constants.dart';
 import 'package:provider/provider.dart';
 import '../../../data/models/models.dart';
 import '../../../providers/admin_provider.dart';
@@ -28,7 +29,8 @@ class _CategoryPageState extends State<CategoryPage> {
     final admin = context.read<AdminProvider>();
     int? parentId = category?.parentId;
     bool isSaving = false;
-    final candidates = admin.categories.where((c) => c.id != category?.id).toList();
+    final candidates =
+        admin.categories.where((c) => c.id != category?.id).toList();
 
     const quickSuggestions = [
       'Minuman',
@@ -48,9 +50,15 @@ class _CategoryPageState extends State<CategoryPage> {
       builder: (ctx) => StatefulBuilder(
         builder: (ctx, setM) {
           final currentName = nameCtrl.text.trim();
-          final previewName = currentName.isEmpty ? 'Nama Kategori' : currentName;
+          final previewName =
+              currentName.isEmpty ? 'Nama Kategori' : currentName;
           final previewTheme = _getCategoryTheme(currentName);
-          final parentCat = parentId != null ? candidates.where((x) => x.id == parentId).map((x) => x.name).firstOrNull : null;
+          final parentCat = parentId != null
+              ? candidates
+                  .where((x) => x.id == parentId)
+                  .map((x) => x.name)
+                  .firstOrNull
+              : null;
 
           return Container(
             decoration: const BoxDecoration(
@@ -73,7 +81,7 @@ class _CategoryPageState extends State<CategoryPage> {
                       width: 40,
                       height: 4,
                       decoration: BoxDecoration(
-                        color: const Color(0xFFE2E8F0),
+                        color: const Color(0xFFE5E1D6),
                         borderRadius: BorderRadius.circular(2),
                       ),
                     ),
@@ -85,10 +93,11 @@ class _CategoryPageState extends State<CategoryPage> {
                         width: 40,
                         height: 40,
                         decoration: BoxDecoration(
-                          color: const Color(0xFFECFDF5),
+                          color: const Color(0xFFEAF2E8),
                           borderRadius: BorderRadius.circular(12),
                         ),
-                        child: const Icon(Icons.category_rounded, color: Color(0xFF0F3826), size: 20),
+                        child: const Icon(Icons.category_rounded,
+                            color: Color(0xFF244B38), size: 20),
                       ),
                       const SizedBox(width: 12),
                       Text(
@@ -96,7 +105,7 @@ class _CategoryPageState extends State<CategoryPage> {
                         style: const TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w800,
-                          color: Color(0xFF0F172A),
+                          color: Color(0xFF242A25),
                           letterSpacing: -0.3,
                         ),
                       ),
@@ -108,9 +117,9 @@ class _CategoryPageState extends State<CategoryPage> {
                   Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF8FAFC),
+                      color: const Color(0xFFF5F3EC),
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: const Color(0xFFE2E8F0)),
+                      border: Border.all(color: const Color(0xFFE5E1D6)),
                     ),
                     child: Row(
                       children: [
@@ -121,7 +130,8 @@ class _CategoryPageState extends State<CategoryPage> {
                             color: previewTheme.bg,
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          child: Icon(previewTheme.icon, color: previewTheme.color, size: 24),
+                          child: Icon(previewTheme.icon,
+                              color: previewTheme.color, size: 24),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
@@ -130,20 +140,29 @@ class _CategoryPageState extends State<CategoryPage> {
                             children: [
                               const Text(
                                 'PRATINJAU TAMPILAN',
-                                style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: Color(0xFF94A3B8), letterSpacing: 0.5),
+                                style: TextStyle(
+                                    fontSize: 10,
+                                    fontWeight: FontWeight.w800,
+                                    color: Color(0xFF92978F),
+                                    letterSpacing: 0.5),
                               ),
                               Text(
                                 previewName,
                                 style: TextStyle(
                                   fontSize: 15,
                                   fontWeight: FontWeight.w800,
-                                  color: currentName.isEmpty ? const Color(0xFF94A3B8) : const Color(0xFF0F172A),
+                                  color: currentName.isEmpty
+                                      ? const Color(0xFF92978F)
+                                      : const Color(0xFF242A25),
                                 ),
                               ),
                               if (parentCat != null)
                                 Text(
                                   '↳ Sub dari: $parentCat',
-                                  style: const TextStyle(fontSize: 11, color: Color(0xFF64748B), fontWeight: FontWeight.w600),
+                                  style: const TextStyle(
+                                      fontSize: 11,
+                                      color: Color(0xFF6D746C),
+                                      fontWeight: FontWeight.w600),
                                 ),
                             ],
                           ),
@@ -156,7 +175,11 @@ class _CategoryPageState extends State<CategoryPage> {
                   // Quick Suggestion Chips
                   const Text(
                     'PILIHAN CEPAT (KLIK UNTUK MENGISI):',
-                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Color(0xFF94A3B8), letterSpacing: 0.5),
+                    style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFF92978F),
+                        letterSpacing: 0.5),
                   ),
                   const SizedBox(height: 8),
                   Wrap(
@@ -170,12 +193,17 @@ class _CategoryPageState extends State<CategoryPage> {
                           setM(() => nameCtrl.text = s);
                         },
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 10, vertical: 5),
                           decoration: BoxDecoration(
-                            color: isSelected ? const Color(0xFF0F3826) : const Color(0xFFF1F5F9),
+                            color: isSelected
+                                ? const Color(0xFF244B38)
+                                : const Color(0xFFEEEAE0),
                             borderRadius: BorderRadius.circular(10),
                             border: Border.all(
-                              color: isSelected ? const Color(0xFF0F3826) : const Color(0xFFE2E8F0),
+                              color: isSelected
+                                  ? const Color(0xFF244B38)
+                                  : const Color(0xFFE5E1D6),
                             ),
                           ),
                           child: Text(
@@ -183,7 +211,9 @@ class _CategoryPageState extends State<CategoryPage> {
                             style: TextStyle(
                               fontSize: 11.5,
                               fontWeight: FontWeight.w700,
-                              color: isSelected ? Colors.white : const Color(0xFF334155),
+                              color: isSelected
+                                  ? Colors.white
+                                  : const Color(0xFF242A25),
                             ),
                           ),
                         ),
@@ -211,11 +241,14 @@ class _CategoryPageState extends State<CategoryPage> {
                     items: [
                       const DropdownMenuItem<int?>(
                         value: null,
-                        child: Text('— Kategori Utama (Tanpa Induk) —', style: TextStyle(color: Color(0xFF64748B))),
+                        child: Text('— Kategori Utama (Tanpa Induk) —',
+                            style: TextStyle(color: Color(0xFF6D746C))),
                       ),
                       ...candidates.map((c) => DropdownMenuItem<int?>(
                             value: c.id,
-                            child: Text(c.name, style: const TextStyle(fontWeight: FontWeight.w600)),
+                            child: Text(c.name,
+                                style: const TextStyle(
+                                    fontWeight: FontWeight.w600)),
                           )),
                     ],
                     onChanged: (v) => setM(() => parentId = v),
@@ -223,10 +256,11 @@ class _CategoryPageState extends State<CategoryPage> {
                   const SizedBox(height: 24),
                   ElevatedButton(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF0F3826),
+                      backgroundColor: const Color(0xFF244B38),
                       padding: const EdgeInsets.symmetric(vertical: 14),
                       elevation: 0,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14)),
                     ),
                     onPressed: isSaving
                         ? null
@@ -236,17 +270,30 @@ class _CategoryPageState extends State<CategoryPage> {
                             setM(() => isSaving = true);
                             Navigator.pop(ctx);
                             bool ok = category == null
-                                ? await admin.createCategory(name, parentId: parentId)
-                                : await admin.updateCategory(category.id, name, parentId: parentId);
+                                ? await admin.createCategory(name,
+                                    parentId: parentId)
+                                : await admin.updateCategory(category.id, name,
+                                    parentId: parentId);
                             if (mounted && !ok) {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(backgroundColor: const Color(0xFFDC2626), content: Text(admin.errorMessage ?? 'Gagal menyimpan kategori')),
+                                SnackBar(
+                                    backgroundColor: const Color(0xFFB83A32),
+                                    content: Text(admin.errorMessage ??
+                                        'Gagal menyimpan kategori')),
                               );
                             }
                           },
                     child: isSaving
-                        ? const SizedBox(height: 22, width: 22, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-                        : const Text('Simpan Kategori', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: Colors.white)),
+                        ? const SizedBox(
+                            height: 22,
+                            width: 22,
+                            child: CircularProgressIndicator(
+                                strokeWidth: 2, color: Colors.white))
+                        : const Text('Simpan Kategori',
+                            style: TextStyle(
+                                fontWeight: FontWeight.w800,
+                                fontSize: 15,
+                                color: Colors.white)),
                   ),
                 ],
               ),
@@ -261,29 +308,35 @@ class _CategoryPageState extends State<CategoryPage> {
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.background,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Text('Hapus Kategori', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
+        title: const Text('Hapus Kategori',
+            style: TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
         content: Text(
           'Yakin ingin menghapus kategori "${c.name}"?\nProduk di dalam kategori ini tidak akan terhapus.',
-          style: const TextStyle(color: Color(0xFF64748B), fontSize: 14),
+          style: const TextStyle(color: Color(0xFF6D746C), fontSize: 14),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Batal', style: TextStyle(color: Color(0xFF64748B), fontWeight: FontWeight.w600)),
+            child: const Text('Batal',
+                style: TextStyle(
+                    color: Color(0xFF6D746C), fontWeight: FontWeight.w600)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFDC2626),
+              backgroundColor: const Color(0xFFB83A32),
               elevation: 0,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+              shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(10)),
             ),
             onPressed: () {
               Navigator.pop(ctx);
               context.read<AdminProvider>().deleteCategory(c.id);
             },
-            child: const Text('Hapus', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+            child: const Text('Hapus',
+                style: TextStyle(
+                    color: Colors.white, fontWeight: FontWeight.w700)),
           ),
         ],
       ),
@@ -293,31 +346,70 @@ class _CategoryPageState extends State<CategoryPage> {
   // Thematic Category Visual Style
   _CategoryTheme _getCategoryTheme(String name) {
     final lower = name.toLowerCase();
-    if (lower.contains('minum') || lower.contains('drink') || lower.contains('beverage') || lower.contains('kopi') || lower.contains('teh') || lower.contains('air')) {
-      return _CategoryTheme(Icons.local_drink_rounded, const Color(0xFFEFF6FF), const Color(0xFF2563EB));
+    if (lower.contains('minum') ||
+        lower.contains('drink') ||
+        lower.contains('beverage') ||
+        lower.contains('kopi') ||
+        lower.contains('teh') ||
+        lower.contains('air')) {
+      return _CategoryTheme(Icons.local_drink_rounded, const Color(0xFFEFF6FF),
+          const Color(0xFF2563EB));
     }
-    if (lower.contains('makan') || lower.contains('food') || lower.contains('snack') || lower.contains('mie') || lower.contains('roti') || lower.contains('dryfood')) {
-      return _CategoryTheme(Icons.lunch_dining_rounded, const Color(0xFFFFFBEB), const Color(0xFFD97706));
+    if (lower.contains('makan') ||
+        lower.contains('food') ||
+        lower.contains('snack') ||
+        lower.contains('mie') ||
+        lower.contains('roti') ||
+        lower.contains('dryfood')) {
+      return _CategoryTheme(Icons.lunch_dining_rounded, const Color(0xFFFFF6E4),
+          const Color(0xFF9A681A));
     }
-    if (lower.contains('obat') || lower.contains('sehat') || lower.contains('medis') || lower.contains('herbal') || lower.contains('vitamin')) {
-      return _CategoryTheme(Icons.medication_rounded, const Color(0xFFFEF2F2), const Color(0xFFDC2626));
+    if (lower.contains('obat') ||
+        lower.contains('sehat') ||
+        lower.contains('medis') ||
+        lower.contains('herbal') ||
+        lower.contains('vitamin')) {
+      return _CategoryTheme(Icons.medication_rounded, const Color(0xFFFFF0ED),
+          const Color(0xFFB83A32));
     }
-    if (lower.contains('rokok') || lower.contains('tembakau') || lower.contains('smoke')) {
-      return _CategoryTheme(Icons.smoking_rooms_rounded, const Color(0xFFF1F5F9), const Color(0xFF475569));
+    if (lower.contains('rokok') ||
+        lower.contains('tembakau') ||
+        lower.contains('smoke')) {
+      return _CategoryTheme(Icons.smoking_rooms_rounded,
+          const Color(0xFFEEEAE0), const Color(0xFF6D746C));
     }
-    if (lower.contains('fresh') || lower.contains('buah') || lower.contains('sayur') || lower.contains('telur')) {
-      return _CategoryTheme(Icons.eco_rounded, const Color(0xFFECFDF5), const Color(0xFF059669));
+    if (lower.contains('fresh') ||
+        lower.contains('buah') ||
+        lower.contains('sayur') ||
+        lower.contains('telur')) {
+      return _CategoryTheme(
+          Icons.eco_rounded, const Color(0xFFEAF2E8), const Color(0xFF315C45));
     }
-    if (lower.contains('sabun') || lower.contains('cuci') || lower.contains('detergen') || lower.contains('pembersih') || lower.contains('nonfood')) {
-      return _CategoryTheme(Icons.sanitizer_rounded, const Color(0xFFFAF5FF), const Color(0xFF9333EA));
+    if (lower.contains('sabun') ||
+        lower.contains('cuci') ||
+        lower.contains('detergen') ||
+        lower.contains('pembersih') ||
+        lower.contains('nonfood')) {
+      return _CategoryTheme(Icons.sanitizer_rounded, const Color(0xFFFAF5FF),
+          const Color(0xFF9333EA));
     }
-    if (lower.contains('bumbu') || lower.contains('dapur') || lower.contains('sembako') || lower.contains('beras') || lower.contains('minyak')) {
-      return _CategoryTheme(Icons.kitchen_rounded, const Color(0xFFF0FDF4), const Color(0xFF16A34A));
+    if (lower.contains('bumbu') ||
+        lower.contains('dapur') ||
+        lower.contains('sembako') ||
+        lower.contains('beras') ||
+        lower.contains('minyak')) {
+      return _CategoryTheme(Icons.kitchen_rounded, const Color(0xFFF0FDF4),
+          const Color(0xFF16A34A));
     }
-    if (lower.contains('tool') || lower.contains('alat') || lower.contains('listrik') || lower.contains('perkakas')) {
-      return _CategoryTheme(Icons.construction_rounded, const Color(0xFFF0FDFA), const Color(0xFF0D9488));
+    if (lower.contains('tool') ||
+        lower.contains('alat') ||
+        lower.contains('listrik') ||
+        lower.contains('perkakas')) {
+      return _CategoryTheme(Icons.construction_rounded, const Color(0xFFF0FDFA),
+          const Color(0xFF0D9488));
     }
-    return _CategoryTheme(Icons.category_rounded, const Color(0xFFF0FDF4), const Color(0xFF0F3826));
+    return _CategoryTheme(Icons.category_rounded, const Color(0xFFF0FDF4),
+        const Color(0xFF244B38));
   }
 
   @override
@@ -329,9 +421,9 @@ class _CategoryPageState extends State<CategoryPage> {
     }).toList();
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.background,
         elevation: 0,
         scrolledUnderElevation: 0,
         title: Row(
@@ -341,7 +433,7 @@ class _CategoryPageState extends State<CategoryPage> {
               style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w800,
-                color: Color(0xFF0F172A),
+                color: Color(0xFF242A25),
                 letterSpacing: -0.4,
               ),
             ),
@@ -349,9 +441,9 @@ class _CategoryPageState extends State<CategoryPage> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
               decoration: BoxDecoration(
-                color: const Color(0xFFECFDF5),
+                color: const Color(0xFFEAF2E8),
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: const Color(0xFFA7F3D0)),
+                border: Border.all(color: const Color(0xFFCDD9C8)),
               ),
               child: Text(
                 '${categories.length}',
@@ -367,10 +459,11 @@ class _CategoryPageState extends State<CategoryPage> {
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _showForm(),
-        backgroundColor: const Color(0xFF0F3826),
+        backgroundColor: const Color(0xFF244B38),
         elevation: 4,
         icon: const Icon(Icons.add_rounded, color: Colors.white),
-        label: const Text('Tambah Kategori', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
+        label: const Text('Tambah Kategori',
+            style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)),
       ),
       body: Column(
         children: [
@@ -382,7 +475,7 @@ class _CategoryPageState extends State<CategoryPage> {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: const Color(0xFFE2E8F0)),
+                border: Border.all(color: const Color(0xFFE5E1D6)),
                 boxShadow: const [
                   BoxShadow(
                     color: Color(0x040F172A),
@@ -395,11 +488,14 @@ class _CategoryPageState extends State<CategoryPage> {
                 controller: _searchCtrl,
                 decoration: InputDecoration(
                   hintText: 'Cari nama kategori...',
-                  hintStyle: const TextStyle(fontSize: 13.5, color: Color(0xFF94A3B8)),
-                  prefixIcon: const Icon(Icons.search_rounded, color: Color(0xFF64748B), size: 20),
+                  hintStyle:
+                      const TextStyle(fontSize: 13.5, color: Color(0xFF92978F)),
+                  prefixIcon: const Icon(Icons.search_rounded,
+                      color: Color(0xFF6D746C), size: 20),
                   suffixIcon: _searchQuery.isNotEmpty
                       ? IconButton(
-                          icon: const Icon(Icons.clear_rounded, size: 18, color: Color(0xFF94A3B8)),
+                          icon: const Icon(Icons.clear_rounded,
+                              size: 18, color: Color(0xFF92978F)),
                           onPressed: () {
                             _searchCtrl.clear();
                             setState(() => _searchQuery = '');
@@ -407,7 +503,8 @@ class _CategoryPageState extends State<CategoryPage> {
                         )
                       : null,
                   border: InputBorder.none,
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  contentPadding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                 ),
                 onChanged: (v) => setState(() => _searchQuery = v),
               ),
@@ -422,30 +519,39 @@ class _CategoryPageState extends State<CategoryPage> {
                 children: [
                   Expanded(
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 8),
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: const Color(0xFFE2E8F0)),
+                        border: Border.all(color: const Color(0xFFE5E1D6)),
                       ),
                       child: Row(
                         children: [
                           Container(
                             padding: const EdgeInsets.all(6),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFECFDF5),
+                              color: const Color(0xFFEAF2E8),
                               borderRadius: BorderRadius.circular(8),
                             ),
-                            child: const Icon(Icons.folder_special_rounded, color: Color(0xFF0F3826), size: 16),
+                            child: const Icon(Icons.folder_special_rounded,
+                                color: Color(0xFF244B38), size: 16),
                           ),
                           const SizedBox(width: 8),
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text('Kategori Utama', style: TextStyle(fontSize: 10, color: Color(0xFF64748B), fontWeight: FontWeight.w600)),
+                              const Text('Kategori Utama',
+                                  style: TextStyle(
+                                      fontSize: 10,
+                                      color: Color(0xFF6D746C),
+                                      fontWeight: FontWeight.w600)),
                               Text(
                                 '${admin.categories.where((c) => c.parentId == null).length}',
-                                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
+                                style: const TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w800,
+                                    color: Color(0xFF242A25)),
                               ),
                             ],
                           ),
@@ -456,11 +562,12 @@ class _CategoryPageState extends State<CategoryPage> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 8),
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: const Color(0xFFE2E8F0)),
+                        border: Border.all(color: const Color(0xFFE5E1D6)),
                       ),
                       child: Row(
                         children: [
@@ -470,16 +577,24 @@ class _CategoryPageState extends State<CategoryPage> {
                               color: const Color(0xFFEFF6FF),
                               borderRadius: BorderRadius.circular(8),
                             ),
-                            child: const Icon(Icons.account_tree_rounded, color: Color(0xFF2563EB), size: 16),
+                            child: const Icon(Icons.account_tree_rounded,
+                                color: Color(0xFF2563EB), size: 16),
                           ),
                           const SizedBox(width: 8),
                           Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text('Sub-Kategori', style: TextStyle(fontSize: 10, color: Color(0xFF64748B), fontWeight: FontWeight.w600)),
+                              const Text('Sub-Kategori',
+                                  style: TextStyle(
+                                      fontSize: 10,
+                                      color: Color(0xFF6D746C),
+                                      fontWeight: FontWeight.w600)),
                               Text(
                                 '${admin.categories.where((c) => c.parentId != null).length}',
-                                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Color(0xFF0F172A)),
+                                style: const TextStyle(
+                                    fontSize: 13,
+                                    fontWeight: FontWeight.w800,
+                                    color: Color(0xFF242A25)),
                               ),
                             ],
                           ),
@@ -504,17 +619,21 @@ class _CategoryPageState extends State<CategoryPage> {
                             width: 64,
                             height: 64,
                             decoration: BoxDecoration(
-                              color: const Color(0xFFF1F5F9),
+                              color: const Color(0xFFEEEAE0),
                               borderRadius: BorderRadius.circular(20),
                             ),
-                            child: const Icon(Icons.category_outlined, size: 32, color: Color(0xFF94A3B8)),
+                            child: const Icon(Icons.category_outlined,
+                                size: 32, color: Color(0xFF92978F)),
                           ),
                           const SizedBox(height: 12),
                           Text(
                             _searchQuery.isNotEmpty
                                 ? 'Tidak ada kategori sesuai "$_searchQuery"'
                                 : 'Belum ada kategori yang dibuat',
-                            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15, color: Color(0xFF475569)),
+                            style: const TextStyle(
+                                fontWeight: FontWeight.w700,
+                                fontSize: 15,
+                                color: Color(0xFF6D746C)),
                           ),
                         ],
                       ),
@@ -527,11 +646,16 @@ class _CategoryPageState extends State<CategoryPage> {
                         final c = categories[i];
                         final theme = _getCategoryTheme(c.name);
                         final parentName = c.parentId != null
-                            ? admin.categories.where((x) => x.id == c.parentId).map((x) => x.name).firstOrNull
+                            ? admin.categories
+                                .where((x) => x.id == c.parentId)
+                                .map((x) => x.name)
+                                .firstOrNull
                             : null;
-                        
+
                         // Count products in this category
-                        final prodCount = admin.products.where((p) => p.categoryId == c.id).length;
+                        final prodCount = admin.products
+                            .where((p) => p.categoryId == c.id)
+                            .length;
 
                         return ModernCard(
                           padding: const EdgeInsets.all(14),
@@ -545,7 +669,8 @@ class _CategoryPageState extends State<CategoryPage> {
                                   color: theme.bg,
                                   borderRadius: BorderRadius.circular(14),
                                 ),
-                                child: Icon(theme.icon, color: theme.color, size: 24),
+                                child: Icon(theme.icon,
+                                    color: theme.color, size: 24),
                               ),
                               const SizedBox(width: 14),
 
@@ -559,7 +684,7 @@ class _CategoryPageState extends State<CategoryPage> {
                                       style: const TextStyle(
                                         fontWeight: FontWeight.w800,
                                         fontSize: 15.5,
-                                        color: Color(0xFF0F172A),
+                                        color: Color(0xFF242A25),
                                         letterSpacing: -0.2,
                                       ),
                                     ),
@@ -567,17 +692,19 @@ class _CategoryPageState extends State<CategoryPage> {
                                     Row(
                                       children: [
                                         Container(
-                                          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                                          padding: const EdgeInsets.symmetric(
+                                              horizontal: 7, vertical: 2),
                                           decoration: BoxDecoration(
-                                            color: const Color(0xFFF1F5F9),
-                                            borderRadius: BorderRadius.circular(6),
+                                            color: const Color(0xFFEEEAE0),
+                                            borderRadius:
+                                                BorderRadius.circular(6),
                                           ),
                                           child: Text(
                                             '$prodCount Produk',
                                             style: const TextStyle(
                                               fontSize: 11,
                                               fontWeight: FontWeight.w700,
-                                              color: Color(0xFF475569),
+                                              color: Color(0xFF6D746C),
                                             ),
                                           ),
                                         ),
@@ -588,7 +715,7 @@ class _CategoryPageState extends State<CategoryPage> {
                                               '↳ $parentName',
                                               style: const TextStyle(
                                                 fontSize: 11.5,
-                                                color: Color(0xFF64748B),
+                                                color: Color(0xFF6D746C),
                                                 fontWeight: FontWeight.w500,
                                               ),
                                               maxLines: 1,
@@ -609,11 +736,13 @@ class _CategoryPageState extends State<CategoryPage> {
                                 child: Container(
                                   padding: const EdgeInsets.all(8),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFFF8FAFC),
+                                    color: const Color(0xFFF5F3EC),
                                     borderRadius: BorderRadius.circular(10),
-                                    border: Border.all(color: const Color(0xFFE2E8F0)),
+                                    border: Border.all(
+                                        color: const Color(0xFFE5E1D6)),
                                   ),
-                                  child: const Icon(Icons.edit_outlined, size: 18, color: Color(0xFF0F3826)),
+                                  child: const Icon(Icons.edit_outlined,
+                                      size: 18, color: Color(0xFF244B38)),
                                 ),
                               ),
                               const SizedBox(width: 8),
@@ -623,11 +752,15 @@ class _CategoryPageState extends State<CategoryPage> {
                                 child: Container(
                                   padding: const EdgeInsets.all(8),
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFFFEF2F2),
+                                    color: const Color(0xFFFFF0ED),
                                     borderRadius: BorderRadius.circular(10),
-                                    border: Border.all(color: const Color(0xFFFECACA)),
+                                    border: Border.all(
+                                        color: const Color(0xFFF1D1C9)),
                                   ),
-                                  child: const Icon(Icons.delete_outline_rounded, size: 18, color: Color(0xFFDC2626)),
+                                  child: const Icon(
+                                      Icons.delete_outline_rounded,
+                                      size: 18,
+                                      color: Color(0xFFB83A32)),
                                 ),
                               ),
                             ],

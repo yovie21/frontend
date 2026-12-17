@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'core/http_client.dart';
+import 'services/app_updater.dart';
 import 'core/theme.dart';
 import 'providers/auth_provider.dart';
 import 'providers/admin_provider.dart';
@@ -51,6 +52,7 @@ class _AuthGateState extends State<AuthGate> {
   void initState() {
     super.initState();
     _checkAuth();
+    WidgetsBinding.instance.addPostFrameCallback((_) => AppUpdater.check(context));
   }
 
   Future<void> _checkAuth() async {

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import '../services/app_updater.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants.dart';
 import '../../data/models/models.dart';
@@ -24,8 +25,10 @@ class MainShell extends StatefulWidget {
 
 class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
   int _index = 0;
+  int _productStockFilter = 0;
   User? _user;
-  final GlobalKey<DashboardPageState> _dashboardKey = GlobalKey<DashboardPageState>();
+  final GlobalKey<DashboardPageState> _dashboardKey =
+      GlobalKey<DashboardPageState>();
   Timer? _bgSyncTimer;
 
   @override
@@ -108,20 +111,28 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     switch (role) {
       case 'admin':
         return [
-          DashboardPage(key: _dashboardKey),
-          const ProductPage(),
+          DashboardPage(
+            key: _dashboardKey,
+            onNavigate: _onTabTapped,
+            onStockFilter: (filter) =>
+                setState(() => _productStockFilter = filter),
+          ),
+          ProductPage(initialStockFilter: _productStockFilter),
           const CategoryPage(),
+          SalesPage(isActive: _index == 3),
+          ReceiptPage(isActive: _index == 4),
+          const StockOpnamePage(),
           const MenuPage(),
         ];
       case 'gudang':
         return [
-          DashboardPage(key: _dashboardKey),
+          DashboardPage(key: _dashboardKey, onNavigate: _onTabTapped),
           const StockOpnamePage(),
           const MenuPage(),
         ];
       default:
         return [
-          const SalesPage(),
+          SalesPage(isActive: _index == 0),
           const ReceiptPage(),
           const MenuPage(),
         ];
@@ -133,51 +144,147 @@ class _MainShellState extends State<MainShell> with WidgetsBindingObserver {
     switch (role) {
       case 'admin':
         items = const [
-          BottomNavigationBarItem(icon: Icon(Icons.dashboard_outlined), activeIcon: Icon(Icons.dashboard), label: 'Dashboard'),
-          BottomNavigationBarItem(icon: Icon(Icons.inventory_2_outlined), activeIcon: Icon(Icons.inventory_2), label: 'Produk'),
-          BottomNavigationBarItem(icon: Icon(Icons.category_outlined), activeIcon: Icon(Icons.category), label: 'Kategori'),
-          BottomNavigationBarItem(icon: Icon(Icons.menu_outlined), activeIcon: Icon(Icons.menu), label: 'Menu'),
+          BottomNavigationBarItem(
+              icon: Icon(Icons.dashboard_outlined),
+              activeIcon: Icon(Icons.dashboard),
+              label: 'Dashboard'),
+          BottomNavigationBarItem(
+              icon: Icon(Icons.inventory_2_outlined),
+              activeIcon: Icon(Icons.inventory_2),
+              label: 'Produk'),
+          BottomNavigationBarItem(
+              icon: Icon(Icons.category_outlined),
+              activeIcon: Icon(Icons.category),
+              label: 'Kategori'),
+          BottomNavigationBarItem(
+              icon: Icon(Icons.point_of_sale_outlined),
+              activeIcon: Icon(Icons.point_of_sale),
+              label: 'POS'),
+          BottomNavigationBarItem(
+              icon: Icon(Icons.receipt_long_outlined),
+              activeIcon: Icon(Icons.receipt_long),
+              label: 'Riwayat'),
+          BottomNavigationBarItem(
+              icon: Icon(Icons.warehouse_outlined),
+              activeIcon: Icon(Icons.warehouse),
+              label: 'Stok'),
+          BottomNavigationBarItem(
+              icon: Icon(Icons.menu_outlined),
+              activeIcon: Icon(Icons.menu),
+              label: 'Menu'),
         ];
         break;
       case 'gudang':
         items = const [
-          BottomNavigationBarItem(icon: Icon(Icons.dashboard_outlined), activeIcon: Icon(Icons.dashboard), label: 'Dashboard'),
-          BottomNavigationBarItem(icon: Icon(Icons.warehouse_outlined), activeIcon: Icon(Icons.warehouse), label: 'Stok Opname'),
-          BottomNavigationBarItem(icon: Icon(Icons.menu_outlined), activeIcon: Icon(Icons.menu), label: 'Menu'),
+          BottomNavigationBarItem(
+              icon: Icon(Icons.dashboard_outlined),
+              activeIcon: Icon(Icons.dashboard),
+              label: 'Dashboard'),
+          BottomNavigationBarItem(
+              icon: Icon(Icons.warehouse_outlined),
+              activeIcon: Icon(Icons.warehouse),
+              label: 'Stok Opname'),
+          BottomNavigationBarItem(
+              icon: Icon(Icons.menu_outlined),
+              activeIcon: Icon(Icons.menu),
+              label: 'Menu'),
         ];
         break;
       default:
         items = const [
-          BottomNavigationBarItem(icon: Icon(Icons.point_of_sale_outlined), activeIcon: Icon(Icons.point_of_sale), label: 'POS'),
-          BottomNavigationBarItem(icon: Icon(Icons.receipt_long_outlined), activeIcon: Icon(Icons.receipt_long), label: 'Riwayat'),
-          BottomNavigationBarItem(icon: Icon(Icons.menu_outlined), activeIcon: Icon(Icons.menu), label: 'Menu'),
+          BottomNavigationBarItem(
+              icon: Icon(Icons.point_of_sale_outlined),
+              activeIcon: Icon(Icons.point_of_sale),
+              label: 'POS'),
+          BottomNavigationBarItem(
+              icon: Icon(Icons.receipt_long_outlined),
+              activeIcon: Icon(Icons.receipt_long),
+              label: 'Riwayat'),
+          BottomNavigationBarItem(
+              icon: Icon(Icons.menu_outlined),
+              activeIcon: Icon(Icons.menu),
+              label: 'Menu'),
         ];
     }
 
+    final selectedIndex = _index < items.length ? _index : 0;
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
-        border: const Border(top: BorderSide(color: Color(0xFFE2E8F0), width: 1)),
+        color: AppColors.surface,
+        border: const Border(top: BorderSide(color: AppColors.border)),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF0F172A).withOpacity(0.06),
-            blurRadius: 20,
-            offset: const Offset(0, -6),
+            color: AppColors.primaryDark.withOpacity(0.07),
+            blurRadius: 16,
+            offset: const Offset(0, -4),
           ),
         ],
       ),
       child: SafeArea(
-        child: BottomNavigationBar(
-          backgroundColor: Colors.white,
-          elevation: 0,
-          type: BottomNavigationBarType.fixed,
-          currentIndex: _index < items.length ? _index : 0,
-          onTap: _onTabTapped,
-          items: items,
-          selectedItemColor: const Color(0xFF0F3826),
-          unselectedItemColor: const Color(0xFF94A3B8),
-          selectedLabelStyle: const TextStyle(fontWeight: FontWeight.w800, fontSize: 11, letterSpacing: -0.2),
-          unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 11),
+        top: false,
+        child: SizedBox(
+          height: 68,
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+            child: Row(
+              children: List.generate(items.length, (index) {
+                final selected = selectedIndex == index;
+                final item = items[index];
+                return SizedBox(
+                  width: role == 'admin' ? 72 : 96,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 3),
+                    child: Material(
+                      color: selected
+                          ? AppColors.primary.withOpacity(0.09)
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(14),
+                      child: InkWell(
+                        borderRadius: BorderRadius.circular(14),
+                        onTap: () => _onTabTapped(index),
+                        child: Semantics(
+                          button: true,
+                          selected: selected,
+                          label: item.label,
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              IconTheme(
+                                data: IconThemeData(
+                                  size: 21,
+                                  color: selected
+                                      ? AppColors.primary
+                                      : AppColors.textMuted,
+                                ),
+                                child: selected ? item.activeIcon : item.icon,
+                              ),
+                              const SizedBox(height: 3),
+                              Text(
+                                item.label ?? '',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  height: 1.1,
+                                  fontWeight: selected
+                                      ? FontWeight.w700
+                                      : FontWeight.w500,
+                                  color: selected
+                                      ? AppColors.primary
+                                      : AppColors.textMuted,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              }),
+            ),
+          ),
         ),
       ),
     );
@@ -198,28 +305,45 @@ class SettingsPage extends StatelessWidget {
           Card(
             child: ListTile(
               leading: const CircleAvatar(
-                backgroundColor: Color(0xFFE7F0EA),
-                child: Icon(Icons.person, color: Color(0xFF2D3A2B)),
+                backgroundColor: AppColors.successBg,
+                child: Icon(Icons.person, color: AppColors.primary),
               ),
-              title: Text(auth.user?.username ?? 'Pengguna', style: const TextStyle(fontWeight: FontWeight.bold)),
+              title: Text(auth.user?.username ?? 'Pengguna',
+                  style: const TextStyle(fontWeight: FontWeight.bold)),
               subtitle: Text('Role: ${auth.user?.role.toUpperCase() ?? '-'}'),
             ),
           ),
           const SizedBox(height: 16),
           Card(
             child: ListTile(
-              leading: const Icon(Icons.logout, color: Color(0xFFD46B3D)),
-              title: const Text('Keluar / Logout', style: TextStyle(fontWeight: FontWeight.w600, color: Color(0xFFD46B3D))),
+              leading:
+                  const Icon(Icons.system_update_alt, color: AppColors.primary),
+              title: const Text('Pembaruan aplikasi'),
+              subtitle: const Text('Cek versi terbaru'),
+              onTap: () => AppUpdater.check(context, showCurrent: true),
+            ),
+          ),
+          const SizedBox(height: 8),
+          Card(
+            child: ListTile(
+              leading: const Icon(Icons.logout, color: AppColors.alertFg),
+              title: const Text('Keluar / Logout',
+                  style: TextStyle(
+                      fontWeight: FontWeight.w600, color: AppColors.alertFg)),
               onTap: () async {
                 final confirm = await showDialog<bool>(
                   context: context,
                   builder: (ctx) => AlertDialog(
                     title: const Text('Konfirmasi Logout'),
-                    content: const Text('Apakah Anda yakin ingin keluar dari aplikasi?'),
+                    content: const Text(
+                        'Apakah Anda yakin ingin keluar dari aplikasi?'),
                     actions: [
-                      TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Batal')),
+                      TextButton(
+                          onPressed: () => Navigator.pop(ctx, false),
+                          child: const Text('Batal')),
                       ElevatedButton(
-                        style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFD46B3D)),
+                        style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.alertFg),
                         onPressed: () => Navigator.pop(ctx, true),
                         child: const Text('Keluar'),
                       ),

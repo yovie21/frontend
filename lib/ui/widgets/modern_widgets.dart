@@ -19,17 +19,12 @@ class ModernCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFF1F5F9), width: 1.2),
+        border: Border.all(color: AppColors.borderLight),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x080F172A),
-            blurRadius: 16,
+            color: Color(0x09173626),
+            blurRadius: 14,
             offset: Offset(0, 4),
-          ),
-          BoxShadow(
-            color: Color(0x040F172A),
-            blurRadius: 4,
-            offset: Offset(0, 1),
           ),
         ],
       ),
@@ -74,8 +69,14 @@ class ModernButton extends StatelessWidget {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),
       child: isLoading
-          ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-          : Text(text, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+          ? const SizedBox(
+              height: 20,
+              width: 20,
+              child: CircularProgressIndicator(
+                  strokeWidth: 2, color: Colors.white))
+          : Text(text,
+              style:
+                  const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
     );
   }
 }

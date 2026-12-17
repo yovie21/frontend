@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../../../core/utils.dart';
-import '../../../core/constants.dart';
 import '../../../data/models/models.dart';
 import '../../../providers/gudang_provider.dart';
 import '../../../providers/admin_provider.dart';
@@ -26,7 +25,7 @@ class _PoPageState extends State<PoPage> {
   Future<void> _createPo() async {
     final gudang = context.read<GudangProvider>();
     final admin = context.read<AdminProvider>();
-    
+
     if (gudang.suppliers.isEmpty || gudang.products.isEmpty) {
       await Future.wait([
         admin.fetchSuppliers(),
@@ -34,14 +33,17 @@ class _PoPageState extends State<PoPage> {
       ]);
       await gudang.fetchPurchaseOrders();
     }
-    
-    final suppliers = gudang.suppliers.isNotEmpty ? gudang.suppliers : admin.suppliers;
-    final products = gudang.products.isNotEmpty ? gudang.products : admin.products;
-    
+
+    final suppliers =
+        gudang.suppliers.isNotEmpty ? gudang.suppliers : admin.suppliers;
+    final products =
+        gudang.products.isNotEmpty ? gudang.products : admin.products;
+
     if (suppliers.isEmpty || products.isEmpty) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Isi supplier dan produk di menu Admin dulu')),
+          const SnackBar(
+              content: Text('Isi supplier dan produk di menu Admin dulu')),
         );
       }
       return;
@@ -90,7 +92,9 @@ class _PoPageState extends State<PoPage> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text('PO Baru', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
+                      const Text('PO Baru',
+                          style: TextStyle(
+                              fontSize: 20, fontWeight: FontWeight.w800)),
                       IconButton(
                         icon: const Icon(Icons.close),
                         onPressed: () => Navigator.pop(ctx, false),
@@ -100,20 +104,27 @@ class _PoPageState extends State<PoPage> {
                   const SizedBox(height: 16),
                   DropdownButtonFormField<int>(
                     value: supplierId,
-                    decoration: const InputDecoration(labelText: 'Supplier *', prefixIcon: Icon(Icons.business)),
-                    items: suppliers.map((s) => DropdownMenuItem(value: s.id, child: Text(s.name))).toList(),
+                    decoration: const InputDecoration(
+                        labelText: 'Supplier *',
+                        prefixIcon: Icon(Icons.business)),
+                    items: suppliers
+                        .map((s) =>
+                            DropdownMenuItem(value: s.id, child: Text(s.name)))
+                        .toList(),
                     onChanged: (v) => setM(() => supplierId = v ?? supplierId),
                   ),
                   const SizedBox(height: 16),
-                  const Text('Daftar Barang', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                  const Text('Daftar Barang',
+                      style:
+                          TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 8),
                   for (int i = 0; i < items.length; i++) ...[
                     Container(
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF8FAFC),
+                        color: const Color(0xFFF5F3EC),
                         borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: const Color(0xFFE2E8F0)),
+                        border: Border.all(color: const Color(0xFFE5E1D6)),
                       ),
                       child: Column(
                         children: [
@@ -122,23 +133,30 @@ class _PoPageState extends State<PoPage> {
                               Expanded(
                                 child: DropdownButtonFormField<int>(
                                   value: items[i]['productId'],
-                                  decoration: InputDecoration(labelText: 'Produk ${i + 1}'),
+                                  decoration: InputDecoration(
+                                      labelText: 'Produk ${i + 1}'),
                                   items: products
-                                      .map((p) => DropdownMenuItem(value: p.id, child: Text(p.name)))
+                                      .map((p) => DropdownMenuItem(
+                                          value: p.id, child: Text(p.name)))
                                       .toList(),
                                   onChanged: (v) {
-                                    final p = products.firstWhere((e) => e.id == v);
+                                    final p =
+                                        products.firstWhere((e) => e.id == v);
                                     setM(() {
                                       items[i]['productId'] = v;
-                                      items[i]['priceCtrl'].text = AppUtils.formatCurrency(p.costPrice.toInt());
+                                      items[i]['priceCtrl'].text =
+                                          AppUtils.formatCurrency(
+                                              p.costPrice.toInt());
                                     });
                                   },
                                 ),
                               ),
                               if (items.length > 1)
                                 IconButton(
-                                  icon: const Icon(Icons.delete_outline, color: Colors.red),
-                                  onPressed: () => setM(() => items.removeAt(i)),
+                                  icon: const Icon(Icons.delete_outline,
+                                      color: Colors.red),
+                                  onPressed: () =>
+                                      setM(() => items.removeAt(i)),
                                 ),
                             ],
                           ),
@@ -149,8 +167,11 @@ class _PoPageState extends State<PoPage> {
                                 child: TextField(
                                   controller: items[i]['qtyCtrl'],
                                   keyboardType: TextInputType.number,
-                                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                                  decoration: const InputDecoration(labelText: 'Qty'),
+                                  inputFormatters: [
+                                    FilteringTextInputFormatter.digitsOnly
+                                  ],
+                                  decoration:
+                                      const InputDecoration(labelText: 'Qty'),
                                   onChanged: (_) => setM(() {}),
                                 ),
                               ),
@@ -159,8 +180,13 @@ class _PoPageState extends State<PoPage> {
                                 child: TextField(
                                   controller: items[i]['priceCtrl'],
                                   keyboardType: TextInputType.number,
-                                  inputFormatters: [FilteringTextInputFormatter.digitsOnly, CurrencyInputFormatter()],
-                                  decoration: const InputDecoration(labelText: 'Harga Satuan', prefixText: 'Rp '),
+                                  inputFormatters: [
+                                    FilteringTextInputFormatter.digitsOnly,
+                                    CurrencyInputFormatter()
+                                  ],
+                                  decoration: const InputDecoration(
+                                      labelText: 'Harga Beli Satuan',
+                                      prefixText: 'Rp '),
                                   onChanged: (_) => setM(() {}),
                                 ),
                               ),
@@ -177,7 +203,8 @@ class _PoPageState extends State<PoPage> {
                         'productId': products.first.id,
                         'qtyCtrl': TextEditingController(text: '1'),
                         'priceCtrl': TextEditingController(
-                          text: AppUtils.formatCurrency(products.first.costPrice.toInt()),
+                          text: AppUtils.formatCurrency(
+                              products.first.costPrice.toInt()),
                         ),
                       });
                     }),
@@ -188,10 +215,15 @@ class _PoPageState extends State<PoPage> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text('Total Estimasi:', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                      const Text('Total Estimasi:',
+                          style: TextStyle(
+                              fontWeight: FontWeight.bold, fontSize: 16)),
                       Text(
                         'Rp ${AppUtils.formatCurrency(grandTotal)}',
-                        style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: Color(0xFF1B3B2B)),
+                        style: const TextStyle(
+                            fontWeight: FontWeight.w800,
+                            fontSize: 16,
+                            color: Color(0xFF1B3B2B)),
                       ),
                     ],
                   ),
@@ -258,16 +290,22 @@ class _PoPageState extends State<PoPage> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text('${AppUtils.formatDate(po.orderDate)} · $name', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                  Text('${AppUtils.formatDate(po.orderDate)} · $name',
+                      style: const TextStyle(
+                          fontSize: 18, fontWeight: FontWeight.w800)),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
                       color: _statusColor(po.status).withOpacity(0.1),
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
                       po.status.toUpperCase(),
-                      style: TextStyle(fontWeight: FontWeight.bold, color: _statusColor(po.status), fontSize: 12),
+                      style: TextStyle(
+                          fontWeight: FontWeight.bold,
+                          color: _statusColor(po.status),
+                          fontSize: 12),
                     ),
                   ),
                 ],
@@ -275,10 +313,11 @@ class _PoPageState extends State<PoPage> {
               const SizedBox(height: 8),
               Text(
                 'Tanggal Order: ${AppUtils.formatDate(po.orderDate)}',
-                style: const TextStyle(color: Color(0xFF64748B), fontSize: 13),
+                style: const TextStyle(color: Color(0xFF6D746C), fontSize: 13),
               ),
               const Divider(height: 24),
-              const Text('Daftar Barang', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+              const Text('Daftar Barang',
+                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
               const SizedBox(height: 12),
               for (final it in po.items)
                 Padding(
@@ -291,19 +330,24 @@ class _PoPageState extends State<PoPage> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              it['productName'] ?? it['product']?['name'] ?? 'Produk',
-                              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                              it['productName'] ??
+                                  it['product']?['name'] ??
+                                  'Produk',
+                              style: const TextStyle(
+                                  fontWeight: FontWeight.w700, fontSize: 14),
                             ),
                             Text(
                               '${it['qty']} x Rp ${AppUtils.formatCurrency((it['unitPrice'] as num?)?.toInt() ?? 0)}',
-                              style: const TextStyle(color: Color(0xFF64748B), fontSize: 12),
+                              style: const TextStyle(
+                                  color: Color(0xFF6D746C), fontSize: 12),
                             ),
                           ],
                         ),
                       ),
                       Text(
                         'Rp ${AppUtils.formatCurrency(((it['qty'] as num?)?.toInt() ?? 1) * ((it['unitPrice'] as num?)?.toInt() ?? 0))}',
-                        style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 14),
+                        style: const TextStyle(
+                            fontWeight: FontWeight.w700, fontSize: 14),
                       ),
                     ],
                   ),
@@ -312,10 +356,15 @@ class _PoPageState extends State<PoPage> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text('Total Pembelian', style: TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                  const Text('Total Pembelian',
+                      style:
+                          TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
                   Text(
                     'Rp ${AppUtils.formatCurrency(po.totalAmount)}',
-                    style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: Color(0xFF1B3B2B)),
+                    style: const TextStyle(
+                        fontWeight: FontWeight.w800,
+                        fontSize: 16,
+                        color: Color(0xFF1B3B2B)),
                   ),
                 ],
               ),
@@ -331,11 +380,11 @@ class _PoPageState extends State<PoPage> {
       case 'received':
         return const Color(0xFF16A34A);
       case 'ordered':
-        return const Color(0xFFD97706);
+        return const Color(0xFF9A681A);
       case 'canceled':
-        return const Color(0xFF94A3B8);
+        return const Color(0xFF92978F);
       default:
-        return const Color(0xFF475569);
+        return const Color(0xFF6D746C);
     }
   }
 
@@ -345,7 +394,11 @@ class _PoPageState extends State<PoPage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Purchase Order'),
-        actions: [IconButton(icon: const Icon(Icons.add_circle, size: 28), onPressed: _createPo)],
+        actions: [
+          IconButton(
+              icon: const Icon(Icons.add_circle, size: 28),
+              onPressed: _createPo)
+        ],
       ),
       body: RefreshIndicator(
         onRefresh: () => gudang.fetchPurchaseOrders(),
@@ -359,18 +412,24 @@ class _PoPageState extends State<PoPage> {
                     separatorBuilder: (_, __) => const SizedBox(height: 12),
                     itemBuilder: (ctx, i) {
                       final po = gudang.purchaseOrders[i];
-                      final name = po.supplier?['name']?.toString() ?? 'Supplier';
+                      final name =
+                          po.supplier?['name']?.toString() ?? 'Supplier';
                       final itemCount = po.items.length;
-                      final dt = DateTime.tryParse(po.orderDate?.toString() ?? '') ?? DateTime.now();
-                      final ymd = '${dt.year}${dt.month.toString().padLeft(2, '0')}${dt.day.toString().padLeft(2, '0')}';
-                      final poNumber = po.poNo.isNotEmpty ? po.poNo : 'PO-$ymd-${po.id.toString().padLeft(3, '0')}';
+                      final dt =
+                          DateTime.tryParse(po.orderDate?.toString() ?? '') ??
+                              DateTime.now();
+                      final ymd =
+                          '${dt.year}${dt.month.toString().padLeft(2, '0')}${dt.day.toString().padLeft(2, '0')}';
+                      final poNumber = po.poNo.isNotEmpty
+                          ? po.poNo
+                          : 'PO-$ymd-${po.id.toString().padLeft(3, '0')}';
 
                       return Container(
                         padding: const EdgeInsets.all(16),
                         decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: const Color(0xFFE2E8F0)),
+                          border: Border.all(color: const Color(0xFFE5E1D6)),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -379,19 +438,31 @@ class _PoPageState extends State<PoPage> {
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                                  decoration: BoxDecoration(color: const Color(0xFFEFF6FF), borderRadius: BorderRadius.circular(6)),
-                                  child: Text(poNumber, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: Color(0xFF1D4ED8))),
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 8, vertical: 4),
+                                  decoration: BoxDecoration(
+                                      color: const Color(0xFFEFF6FF),
+                                      borderRadius: BorderRadius.circular(6)),
+                                  child: Text(poNumber,
+                                      style: const TextStyle(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w800,
+                                          color: Color(0xFF1D4ED8))),
                                 ),
                                 Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                  padding: const EdgeInsets.symmetric(
+                                      horizontal: 10, vertical: 4),
                                   decoration: BoxDecoration(
-                                    color: _statusColor(po.status).withOpacity(0.1),
+                                    color: _statusColor(po.status)
+                                        .withOpacity(0.1),
                                     borderRadius: BorderRadius.circular(12),
                                   ),
                                   child: Text(
                                     po.status.toUpperCase(),
-                                    style: TextStyle(fontWeight: FontWeight.bold, color: _statusColor(po.status), fontSize: 11),
+                                    style: TextStyle(
+                                        fontWeight: FontWeight.bold,
+                                        color: _statusColor(po.status),
+                                        fontSize: 11),
                                   ),
                                 ),
                               ],
@@ -400,10 +471,16 @@ class _PoPageState extends State<PoPage> {
                             ListTile(
                               contentPadding: EdgeInsets.zero,
                               onTap: () => _showDetail(po),
-                              title: Text(name, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16)),
+                              title: Text(name,
+                                  style: const TextStyle(
+                                      fontWeight: FontWeight.w800,
+                                      fontSize: 16)),
                               subtitle: Text(
                                 '$itemCount barang · Rp ${AppUtils.formatCurrency(po.totalAmount)}\n${AppUtils.formatDate(po.orderDate)}',
-                                style: const TextStyle(color: Color(0xFF64748B), fontSize: 13, height: 1.3),
+                                style: const TextStyle(
+                                    color: Color(0xFF6D746C),
+                                    fontSize: 13,
+                                    height: 1.3),
                               ),
                               trailing: _actions(po, gudang),
                             ),
@@ -419,20 +496,24 @@ class _PoPageState extends State<PoPage> {
   Widget? _actions(PurchaseOrder po, GudangProvider gudang) {
     if (po.status == 'draft') {
       return ElevatedButton(
-        style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFFD97706)),
+        style:
+            ElevatedButton.styleFrom(backgroundColor: const Color(0xFF9A681A)),
         onPressed: () => gudang.updatePurchaseOrderStatus(po.id, 'ordered'),
         child: const Text('Pesan'),
       );
     }
     if (po.status == 'ordered') {
       return ElevatedButton(
-        style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF16A34A)),
+        style:
+            ElevatedButton.styleFrom(backgroundColor: const Color(0xFF16A34A)),
         onPressed: () async {
           final ok = await gudang.updatePurchaseOrderStatus(po.id, 'received');
           if (ok && mounted) {
             context.read<AdminProvider>().fetchProducts();
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Stok semua barang dalam PO berhasil ditambahkan!')),
+              const SnackBar(
+                  content:
+                      Text('Stok semua barang dalam PO berhasil ditambahkan!')),
             );
           }
         },

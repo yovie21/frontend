@@ -50,10 +50,12 @@ class GudangProvider extends ChangeNotifier {
     }
   }
 
-  Future<bool> adjustStock(int productId, int qtyChange, {String? note}) async {
+  Future<bool> adjustStock(int productId, int qtyChange,
+      {String? note, double? unitCost, double? salePrice}) async {
     try {
-      await StockService.adjustStock(productId, qtyChange, note: note);
-      await fetchProducts();
+      await StockService.adjustStock(productId, qtyChange,
+          note: note, unitCost: unitCost, salePrice: salePrice);
+      await fetchProducts(forceRefresh: true);
       await fetchStockReport();
       return true;
     } catch (e) {

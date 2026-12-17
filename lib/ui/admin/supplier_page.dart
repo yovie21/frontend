@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../../core/constants.dart';
 import '../../../data/models/models.dart';
 import '../../../providers/admin_provider.dart';
 import '../widgets/modern_widgets.dart';
@@ -41,52 +40,83 @@ class _SupplierPageState extends State<SupplierPage> {
             color: Colors.white,
             borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
           ),
-          padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom + 24, left: 24, right: 24, top: 24),
+          padding: EdgeInsets.only(
+              bottom: MediaQuery.of(ctx).viewInsets.bottom + 24,
+              left: 24,
+              right: 24,
+              top: 24),
           child: SingleChildScrollView(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-              Text(supplier == null ? 'Tambah Supplier' : 'Edit Supplier', style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
-              const SizedBox(height: 24),
-              TextField(controller: nameCtrl, decoration: const InputDecoration(labelText: 'Nama Supplier *', prefixIcon: Icon(Icons.business))),
-              const SizedBox(height: 16),
-              TextField(controller: contactCtrl, decoration: const InputDecoration(labelText: 'Kontak Person', prefixIcon: Icon(Icons.person))),
-              const SizedBox(height: 16),
-              TextField(controller: phoneCtrl, decoration: const InputDecoration(labelText: 'Nomor Telepon', prefixIcon: Icon(Icons.phone))),
-              const SizedBox(height: 16),
-              TextField(controller: emailCtrl, decoration: const InputDecoration(labelText: 'Email', prefixIcon: Icon(Icons.email))),
-              const SizedBox(height: 16),
-              TextField(controller: addressCtrl, decoration: const InputDecoration(labelText: 'Alamat', prefixIcon: Icon(Icons.location_on))),
-              const SizedBox(height: 24),
-              ModernButton(
-                text: 'Simpan Supplier',
-                isLoading: isSaving,
-                onPressed: isSaving ? null : () async {
-                  if (nameCtrl.text.trim().isEmpty) return;
-                  setM(() => isSaving = true);
-                  final data = {
-                    'name': nameCtrl.text.trim(),
-                    'contact': contactCtrl.text.trim(),
-                    'phone': phoneCtrl.text.trim(),
-                    'email': emailCtrl.text.trim(),
-                    'address': addressCtrl.text.trim(),
-                  };
-                  final admin = context.read<AdminProvider>();
-                  bool success = supplier == null
-                      ? await admin.createSupplier(data)
-                      : await admin.updateSupplier(supplier.id, data);
-                  if (!ctx.mounted) return;
-                  if (success) Navigator.pop(ctx);
-                  else {
-                    setM(() => isSaving = false);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(backgroundColor: const Color(0xFFDC2626), content: Text(admin.errorMessage ?? 'Gagal menyimpan')),
-                    );
-                  }
-                },
-              ),
-            ],
+                Text(supplier == null ? 'Tambah Supplier' : 'Edit Supplier',
+                    style: const TextStyle(
+                        fontSize: 22, fontWeight: FontWeight.w800)),
+                const SizedBox(height: 24),
+                TextField(
+                    controller: nameCtrl,
+                    decoration: const InputDecoration(
+                        labelText: 'Nama Supplier *',
+                        prefixIcon: Icon(Icons.business))),
+                const SizedBox(height: 16),
+                TextField(
+                    controller: contactCtrl,
+                    decoration: const InputDecoration(
+                        labelText: 'Kontak Person',
+                        prefixIcon: Icon(Icons.person))),
+                const SizedBox(height: 16),
+                TextField(
+                    controller: phoneCtrl,
+                    decoration: const InputDecoration(
+                        labelText: 'Nomor Telepon',
+                        prefixIcon: Icon(Icons.phone))),
+                const SizedBox(height: 16),
+                TextField(
+                    controller: emailCtrl,
+                    decoration: const InputDecoration(
+                        labelText: 'Email', prefixIcon: Icon(Icons.email))),
+                const SizedBox(height: 16),
+                TextField(
+                    controller: addressCtrl,
+                    decoration: const InputDecoration(
+                        labelText: 'Alamat',
+                        prefixIcon: Icon(Icons.location_on))),
+                const SizedBox(height: 24),
+                ModernButton(
+                  text: 'Simpan Supplier',
+                  isLoading: isSaving,
+                  onPressed: isSaving
+                      ? null
+                      : () async {
+                          if (nameCtrl.text.trim().isEmpty) return;
+                          setM(() => isSaving = true);
+                          final data = {
+                            'name': nameCtrl.text.trim(),
+                            'contact': contactCtrl.text.trim(),
+                            'phone': phoneCtrl.text.trim(),
+                            'email': emailCtrl.text.trim(),
+                            'address': addressCtrl.text.trim(),
+                          };
+                          final admin = context.read<AdminProvider>();
+                          bool success = supplier == null
+                              ? await admin.createSupplier(data)
+                              : await admin.updateSupplier(supplier.id, data);
+                          if (!ctx.mounted) return;
+                          if (success)
+                            Navigator.pop(ctx);
+                          else {
+                            setM(() => isSaving = false);
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                  backgroundColor: const Color(0xFFB83A32),
+                                  content: Text(
+                                      admin.errorMessage ?? 'Gagal menyimpan')),
+                            );
+                          }
+                        },
+                ),
+              ],
             ),
           ),
         ),
@@ -101,7 +131,11 @@ class _SupplierPageState extends State<SupplierPage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Daftar Supplier'),
-        actions: [IconButton(icon: const Icon(Icons.add_circle, size: 32), onPressed: () => _showForm())],
+        actions: [
+          IconButton(
+              icon: const Icon(Icons.add_circle, size: 32),
+              onPressed: () => _showForm())
+        ],
       ),
       body: RefreshIndicator(
         onRefresh: () => admin.fetchSuppliers(),
@@ -120,8 +154,13 @@ class _SupplierPageState extends State<SupplierPage> {
                         decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(20),
-                          border: Border.all(color: const Color(0xFFE2E8F0)),
-                          boxShadow: const [BoxShadow(color: Color(0x040F172A), blurRadius: 10, offset: Offset(0, 4))],
+                          border: Border.all(color: const Color(0xFFE5E1D6)),
+                          boxShadow: const [
+                            BoxShadow(
+                                color: Color(0x040F172A),
+                                blurRadius: 10,
+                                offset: Offset(0, 4))
+                          ],
                         ),
                         child: Row(
                           children: [
@@ -129,32 +168,52 @@ class _SupplierPageState extends State<SupplierPage> {
                               width: 52,
                               height: 52,
                               decoration: BoxDecoration(
-                                gradient: const LinearGradient(colors: [Color(0xFF0F3826), Color(0xFF1B5E3C)]),
+                                gradient: const LinearGradient(colors: [
+                                  Color(0xFF244B38),
+                                  Color(0xFF315C45)
+                                ]),
                                 borderRadius: BorderRadius.circular(16),
                               ),
-                              child: const Icon(Icons.business, color: Colors.white, size: 24),
+                              child: const Icon(Icons.business,
+                                  color: Colors.white, size: 24),
                             ),
                             const SizedBox(width: 16),
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text(s.name, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 16, color: Color(0xFF0F172A))),
+                                  Text(s.name,
+                                      style: const TextStyle(
+                                          fontWeight: FontWeight.w800,
+                                          fontSize: 16,
+                                          color: Color(0xFF242A25))),
                                   const SizedBox(height: 4),
-                                  Text('${s.contact ?? '-'} · ${s.phone ?? '-'}', style: const TextStyle(color: Color(0xFF64748B), fontSize: 13)),
+                                  Text(
+                                      '${s.contact ?? '-'} · ${s.phone ?? '-'}',
+                                      style: const TextStyle(
+                                          color: Color(0xFF6D746C),
+                                          fontSize: 13)),
                                 ],
                               ),
                             ),
-                            IconButton(icon: const Icon(Icons.edit, color: Color(0xFF0F3826)), onPressed: () => _showForm(supplier: s)),
                             IconButton(
-                              icon: const Icon(Icons.delete, color: Color(0xFFDC2626)),
+                                icon: const Icon(Icons.edit,
+                                    color: Color(0xFF244B38)),
+                                onPressed: () => _showForm(supplier: s)),
+                            IconButton(
+                              icon: const Icon(Icons.delete,
+                                  color: Color(0xFFB83A32)),
                               onPressed: () async {
                                 final ok = await showConfirmDialog(
                                   context,
                                   title: 'Hapus Supplier',
-                                  message: 'Yakin ingin menghapus "${s.name}"? Data tidak bisa dikembalikan.',
+                                  message:
+                                      'Yakin ingin menghapus "${s.name}"? Data tidak bisa dikembalikan.',
                                 );
-                                if (ok && context.mounted) context.read<AdminProvider>().deleteSupplier(s.id);
+                                if (ok && context.mounted)
+                                  context
+                                      .read<AdminProvider>()
+                                      .deleteSupplier(s.id);
                               },
                             ),
                           ],
@@ -173,11 +232,18 @@ class _SupplierPageState extends State<SupplierPage> {
         children: [
           Container(
             padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(color: const Color(0xFFF1F5F9), borderRadius: BorderRadius.circular(24)),
-            child: const Icon(Icons.business_center_outlined, size: 48, color: Color(0xFF94A3B8)),
+            decoration: BoxDecoration(
+                color: const Color(0xFFEEEAE0),
+                borderRadius: BorderRadius.circular(24)),
+            child: const Icon(Icons.business_center_outlined,
+                size: 48, color: Color(0xFF92978F)),
           ),
           const SizedBox(height: 16),
-          const Text('Belum ada supplier', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: Color(0xFF0F172A))),
+          const Text('Belum ada supplier',
+              style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                  color: Color(0xFF242A25))),
         ],
       ),
     );

@@ -5,19 +5,22 @@ import '../models/models.dart';
 class AuthService {
   static Future<void> setToken(String token) => HttpClient.setToken(token);
   static Future<void> clearToken() => HttpClient.clearToken();
-  static Future<void> setRefreshToken(String token) => HttpClient.setRefreshToken(token);
+  static Future<void> setRefreshToken(String token) =>
+      HttpClient.setRefreshToken(token);
   static Future<void> clearRefreshToken() => HttpClient.clearRefreshToken();
 
   static Future<LoginResponse> login(String username, String password) async {
     final req = LoginRequest(username: username, password: password);
-    final res = await HttpClient.post('/auth/login', req.toJson(), includeToken: false);
+    final res =
+        await HttpClient.post('/auth/login', req.toJson(), includeToken: false);
     return LoginResponse.fromJson(res as Map<String, dynamic>);
   }
 
   static Future<User> me() async {
     final res = await HttpClient.get('/auth/me');
     final map = res as Map<String, dynamic>;
-    final userJson = map['user'] != null ? map['user'] as Map<String, dynamic> : map;
+    final userJson =
+        map['user'] != null ? map['user'] as Map<String, dynamic> : map;
     return User.fromJson(userJson);
   }
 
@@ -26,8 +29,10 @@ class AuthService {
     try {
       final refreshToken = await HttpClient.getRefreshToken();
       if (refreshToken == null) return null;
-      
-      final res = await HttpClient.post('/auth/refresh', {'refreshToken': refreshToken}, includeToken: false);
+
+      final res = await HttpClient.post(
+          '/auth/refresh', {'refreshToken': refreshToken},
+          includeToken: false);
       final map = res as Map<String, dynamic>;
       return map['accessToken'] as String?;
     } catch (_) {
@@ -40,7 +45,8 @@ class AuthService {
     try {
       final refreshToken = await HttpClient.getRefreshToken();
       if (refreshToken != null) {
-        await HttpClient.delete('/auth/refresh', body: {'refreshToken': refreshToken});
+        await HttpClient.delete('/auth/refresh',
+            body: {'refreshToken': refreshToken});
       }
     } catch (_) {
       // Ignore error
@@ -51,10 +57,13 @@ class AuthService {
 class UserService {
   static Future<List<User>> getUsers() async {
     final res = await HttpClient.get('/users');
-    return (res as List).map((e) => User.fromJson(e as Map<String, dynamic>)).toList();
+    return (res as List)
+        .map((e) => User.fromJson(e as Map<String, dynamic>))
+        .toList();
   }
 
-  static Future<User> createUser(String username, String password, String role) async {
+  static Future<User> createUser(
+      String username, String password, String role) async {
     final res = await HttpClient.post('/users', {
       'username': username,
       'password': password,
@@ -63,7 +72,8 @@ class UserService {
     return User.fromJson(res as Map<String, dynamic>);
   }
 
-  static Future<User> updateUser(int id, {String? username, String? password, String? role}) async {
+  static Future<User> updateUser(int id,
+      {String? username, String? password, String? role}) async {
     final body = <String, dynamic>{};
     if (username != null) body['username'] = username;
     if (password != null && password.isNotEmpty) body['password'] = password;
@@ -79,9 +89,12 @@ class UserService {
 
 class ProductService {
   static Future<List<Product>> getProducts({String? query}) async {
-    final path = query != null && query.isNotEmpty ? '/products?q=$query' : '/products';
+    final path =
+        query != null && query.isNotEmpty ? '/products?q=$query' : '/products';
     final res = await HttpClient.get(path);
-    return (res as List).map((e) => Product.fromJson(e as Map<String, dynamic>)).toList();
+    return (res as List)
+        .map((e) => Product.fromJson(e as Map<String, dynamic>))
+        .toList();
   }
 
   static Future<Product> createProduct(ProductDto dto) async {
@@ -102,16 +115,21 @@ class ProductService {
 class CategoryService {
   static Future<List<Category>> getCategories() async {
     final res = await HttpClient.get('/categories');
-    return (res as List).map((e) => Category.fromJson(e as Map<String, dynamic>)).toList();
+    return (res as List)
+        .map((e) => Category.fromJson(e as Map<String, dynamic>))
+        .toList();
   }
 
   static Future<Category> createCategory(String name, {int? parentId}) async {
-    final res = await HttpClient.post('/categories', {'name': name, if (parentId != null) 'parentId': parentId});
+    final res = await HttpClient.post('/categories',
+        {'name': name, if (parentId != null) 'parentId': parentId});
     return Category.fromJson(res as Map<String, dynamic>);
   }
 
-  static Future<Category> updateCategory(int id, String name, {int? parentId}) async {
-    final res = await HttpClient.patch('/categories/$id', {'name': name, if (parentId != null) 'parentId': parentId});
+  static Future<Category> updateCategory(int id, String name,
+      {int? parentId}) async {
+    final res = await HttpClient.patch('/categories/$id',
+        {'name': name, if (parentId != null) 'parentId': parentId});
     return Category.fromJson(res as Map<String, dynamic>);
   }
 
@@ -123,16 +141,20 @@ class CategoryService {
 class UomService {
   static Future<List<Uom>> getUoms() async {
     final res = await HttpClient.get('/uoms');
-    return (res as List).map((e) => Uom.fromJson(e as Map<String, dynamic>)).toList();
+    return (res as List)
+        .map((e) => Uom.fromJson(e as Map<String, dynamic>))
+        .toList();
   }
 
   static Future<Uom> createUom(String name, {String? symbol}) async {
-    final res = await HttpClient.post('/uoms', {'name': name, if (symbol != null) 'symbol': symbol});
+    final res = await HttpClient.post(
+        '/uoms', {'name': name, if (symbol != null) 'symbol': symbol});
     return Uom.fromJson(res as Map<String, dynamic>);
   }
 
   static Future<Uom> updateUom(int id, String name, {String? symbol}) async {
-    final res = await HttpClient.patch('/uoms/$id', {'name': name, if (symbol != null) 'symbol': symbol});
+    final res = await HttpClient.patch(
+        '/uoms/$id', {'name': name, if (symbol != null) 'symbol': symbol});
     return Uom.fromJson(res as Map<String, dynamic>);
   }
 
@@ -144,7 +166,9 @@ class UomService {
 class SupplierService {
   static Future<List<Supplier>> getSuppliers() async {
     final res = await HttpClient.get('/suppliers');
-    return (res as List).map((e) => Supplier.fromJson(e as Map<String, dynamic>)).toList();
+    return (res as List)
+        .map((e) => Supplier.fromJson(e as Map<String, dynamic>))
+        .toList();
   }
 
   static Future<Supplier> createSupplier(Map<String, dynamic> data) async {
@@ -152,7 +176,8 @@ class SupplierService {
     return Supplier.fromJson(res as Map<String, dynamic>);
   }
 
-  static Future<Supplier> updateSupplier(int id, Map<String, dynamic> data) async {
+  static Future<Supplier> updateSupplier(
+      int id, Map<String, dynamic> data) async {
     final res = await HttpClient.patch('/suppliers/$id', data);
     return Supplier.fromJson(res as Map<String, dynamic>);
   }
@@ -169,11 +194,15 @@ class SaleService {
     if (to != null) params.add('to=$to');
     final p = params.isEmpty ? '' : '?${params.join('&')}';
     final res = await HttpClient.get('/sales$p');
-    return (res as List).map((e) => Sale.fromJson(e as Map<String, dynamic>)).toList();
+    return (res as List)
+        .map((e) => Sale.fromJson(e as Map<String, dynamic>))
+        .toList();
   }
 
-  static Future<Sale> checkout(CheckoutDto dto) async {
-    final res = await HttpClient.post('/sales', dto.toJson());
+  static Future<Sale> checkout(CheckoutDto dto,
+      {required String idempotencyKey}) async {
+    final res = await HttpClient.post('/sales', dto.toJson(),
+        headers: {'Idempotency-Key': idempotencyKey});
     return Sale.fromJson(res as Map<String, dynamic>);
   }
 
@@ -182,7 +211,8 @@ class SaleService {
     return res as Map<String, dynamic>;
   }
 
-  static Future<Map<String, dynamic>> getSalesReport({String? from, String? to}) async {
+  static Future<Map<String, dynamic>> getSalesReport(
+      {String? from, String? to}) async {
     final params = <String>[];
     if (from != null) params.add('from=${Uri.encodeQueryComponent(from)}');
     if (to != null) params.add('to=${Uri.encodeQueryComponent(to)}');
@@ -193,25 +223,33 @@ class SaleService {
 }
 
 class StockService {
-  static Future<void> adjustStock(int productId, int qtyChange, {String? note}) async {
+  static Future<void> adjustStock(int productId, int qtyChange,
+      {String? note, double? unitCost, double? salePrice}) async {
     await HttpClient.post('/stock/adjust', {
       'productId': productId,
       'qtyChange': qtyChange,
       if (note != null) 'note': note,
+      if (unitCost != null) 'unitCost': unitCost,
+      if (salePrice != null) 'salePrice': salePrice,
     });
   }
 
   static Future<List<Product>> getLowStockReport() async {
     final res = await HttpClient.get('/reports/stock');
-    return (res as List).map((e) => Product.fromJson(e as Map<String, dynamic>)).toList();
+    return (res as List)
+        .map((e) => Product.fromJson(e as Map<String, dynamic>))
+        .toList();
   }
 
   static Future<List<PurchaseOrder>> getPurchaseOrders() async {
     final res = await HttpClient.get('/purchase_orders');
-    return (res as List).map((e) => PurchaseOrder.fromJson(e as Map<String, dynamic>)).toList();
+    return (res as List)
+        .map((e) => PurchaseOrder.fromJson(e as Map<String, dynamic>))
+        .toList();
   }
 
-  static Future<PurchaseOrder> createPurchaseOrder(Map<String, dynamic> data) async {
+  static Future<PurchaseOrder> createPurchaseOrder(
+      Map<String, dynamic> data) async {
     final res = await HttpClient.post('/purchase_orders', data);
     return PurchaseOrder.fromJson(res as Map<String, dynamic>);
   }
@@ -299,7 +337,8 @@ class PromoService {
     return res as Map<String, dynamic>;
   }
 
-  static Future<Map<String, dynamic>> updatePromo(int id, {
+  static Future<Map<String, dynamic>> updatePromo(
+    int id, {
     String? name,
     int? productId,
     double? percent,
@@ -336,39 +375,51 @@ class CashService {
     return res as Map<String, dynamic>;
   }
 
-  static Future<Map<String, dynamic>> saveReconcile(String date, double counted, {String? note}) async {
+  static Future<Map<String, dynamic>> saveReconcile(String date, double counted,
+      {String? note,
+      double? floatCash,
+      String? shiftStart,
+      String? shiftEnd}) async {
     final res = await HttpClient.post('/cash/reconcile', {
       'date': date,
       'counted': counted,
       if (note != null) 'note': note,
+      if (floatCash != null) 'floatCash': floatCash,
+      if (shiftStart != null) 'shiftStart': shiftStart,
+      if (shiftEnd != null) 'shiftEnd': shiftEnd,
     });
     return res as Map<String, dynamic>;
   }
 }
 
 class ImportService {
-  static Future<Map<String, dynamic>> importProducts(List<Map<String, dynamic>> rows) async {
+  static Future<Map<String, dynamic>> importProducts(
+      List<Map<String, dynamic>> rows) async {
     final res = await HttpClient.post('/products/import', {'rows': rows});
     return res as Map<String, dynamic>;
   }
 }
 
 class AnalyticsService {
-  static Future<Map<String, dynamic>> getProductAnalytics({String? from, String? to}) async {
+  static Future<Map<String, dynamic>> getProductAnalytics(
+      {String? from, String? to}) async {
     final params = <String, String>{};
     if (from != null) params['from'] = from;
     if (to != null) params['to'] = to;
     final query = params.entries.map((e) => '${e.key}=${e.value}').join('&');
-    final res = await HttpClient.get('/analytics/products${query.isNotEmpty ? '?$query' : ''}');
+    final res = await HttpClient.get(
+        '/analytics/products${query.isNotEmpty ? '?$query' : ''}');
     return res as Map<String, dynamic>;
   }
 
-  static Future<Map<String, dynamic>> getSalesAnalytics({String? from, String? to}) async {
+  static Future<Map<String, dynamic>> getSalesAnalytics(
+      {String? from, String? to}) async {
     final params = <String, String>{};
     if (from != null) params['from'] = from;
     if (to != null) params['to'] = to;
     final query = params.entries.map((e) => '${e.key}=${e.value}').join('&');
-    final res = await HttpClient.get('/analytics/sales${query.isNotEmpty ? '?$query' : ''}');
+    final res = await HttpClient.get(
+        '/analytics/sales${query.isNotEmpty ? '?$query' : ''}');
     return res as Map<String, dynamic>;
   }
 }

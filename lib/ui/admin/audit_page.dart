@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../core/constants.dart';
 import '../../../core/utils.dart';
 import '../../../data/services/services.dart';
 
@@ -40,6 +41,8 @@ class _AuditPageState extends State<AuditPage> {
     'receive': 'Menerima',
     'login': 'Masuk',
     'return_supplier': 'Retur',
+    'purchase': 'Kulakan',
+    'adjust': 'Penyesuaian stok',
   };
 
   static const _entities = {
@@ -65,8 +68,10 @@ class _AuditPageState extends State<AuditPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
-      appBar: AppBar(title: const Text('Log Aktivitas', style: TextStyle(fontWeight: FontWeight.w800))),
+      backgroundColor: AppColors.background,
+      appBar: AppBar(
+          title: const Text('Log Aktivitas',
+              style: TextStyle(fontWeight: FontWeight.w800))),
       body: loading
           ? const Center(child: CircularProgressIndicator())
           : rows.isEmpty
@@ -80,14 +85,18 @@ class _AuditPageState extends State<AuditPage> {
                     final user = r['user'] as Map<String, dynamic>?;
                     final action = _label(r['action']?.toString(), _actions);
                     final entity = _label(r['entity']?.toString(), _entities);
-                    final ref = (r['refNo'] != null && r['refNo'].toString().isNotEmpty)
+                    final ref = (r['refNo'] != null &&
+                            r['refNo'].toString().isNotEmpty)
                         ? ' · ${r['refNo']}'
                         : (r['entityId'] == null ? '' : ' · #${r['entityId']}');
                     return ListTile(
                       tileColor: Colors.white,
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                      title: Text('$action $entity$ref', style: const TextStyle(fontWeight: FontWeight.w700)),
-                      subtitle: Text('${user?['username'] ?? '-'} · ${AppUtils.formatDate(r['createdAt'])}'),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12)),
+                      title: Text('$action $entity$ref',
+                          style: const TextStyle(fontWeight: FontWeight.w700)),
+                      subtitle: Text(
+                          '${user?['username'] ?? '-'} · ${AppUtils.formatDate(r['createdAt'])}'),
                     );
                   },
                 ),

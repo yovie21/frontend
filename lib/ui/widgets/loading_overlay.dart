@@ -32,7 +32,7 @@ class LoadingOverlay {
                     height: 56,
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
-                        colors: [Color(0xFF0F3826), Color(0xFF1B5E3C)],
+                        colors: [Color(0xFF244B38), Color(0xFF315C45)],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
@@ -43,7 +43,8 @@ class LoadingOverlay {
                         width: 32,
                         height: 32,
                         child: CircularProgressIndicator(
-                          valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                          valueColor:
+                              AlwaysStoppedAnimation<Color>(Colors.white),
                           strokeWidth: 3,
                         ),
                       ),
@@ -55,7 +56,7 @@ class LoadingOverlay {
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w800,
-                      color: Color(0xFF0F172A),
+                      color: Color(0xFF242A25),
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -63,7 +64,7 @@ class LoadingOverlay {
                     'Mohon tunggu sebentar',
                     style: TextStyle(
                       fontSize: 12,
-                      color: Color(0xFF64748B),
+                      color: Color(0xFF6D746C),
                     ),
                   ),
                 ],
